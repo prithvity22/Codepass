@@ -89,11 +89,11 @@
 
   <!-- Top Minimalist Fashion-House Header -->
   <header class="sticky top-0 z-40 bg-bone-100/95 dark:bg-ink-950/95 backdrop-blur-md border-b border-ink-950/10 dark:border-bone-50/10">
-    <div class="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12">
-      <div class="flex items-center justify-between gap-4 h-16 sm:h-20">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10">
+      <div class="flex items-center justify-between gap-3 sm:gap-4 h-16 sm:h-20">
 
         <!-- Left: Minimal Uppercase Navigation Links -->
-        <nav class="hidden md:flex flex-1 items-center gap-5 lg:gap-7 min-w-0">
+        <nav class="hidden md:flex items-center gap-4 lg:gap-6 shrink-0">
           <button data-tab="explore" class="nav-tab text-[11px] font-semibold tracking-[0.2em] uppercase pb-0.5 border-b border-ink-950 dark:border-bone-50 text-ink-950 dark:text-bone-50 transition-all whitespace-nowrap">
             Vault
           </button>
@@ -106,7 +106,7 @@
         </nav>
 
         <!-- Mobile Left: Theme Toggle -->
-        <div class="flex md:hidden flex-1 items-center gap-3">
+        <div class="flex md:hidden items-center shrink-0">
           <button id="themeToggleBtnMobile" class="p-1.5 text-ink-950 dark:text-bone-50" title="Toggle Theme">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
@@ -115,45 +115,46 @@
         </div>
 
         <!-- Center: Clean Geometric Wordmark -->
-        <div class="shrink-0 px-2 sm:px-4 text-center">
-          <button id="brandLogoBtn" class="font-display text-base sm:text-lg lg:text-xl font-bold tracking-[0.26em] uppercase text-ink-950 dark:text-bone-50 hover:opacity-75 transition-opacity whitespace-nowrap">
+        <div class="shrink-0 px-1 sm:px-3 text-center">
+          <button id="brandLogoBtn" class="font-display text-sm sm:text-lg lg:text-xl font-bold tracking-[0.24em] uppercase text-ink-950 dark:text-bone-50 hover:opacity-75 transition-opacity whitespace-nowrap">
             CODEPASS
           </button>
         </div>
 
         <!-- Right: Editorial Icon + Label Controls -->
-        <div class="flex flex-1 items-center justify-end gap-3 sm:gap-4 lg:gap-5 min-w-0">
+        <div class="flex items-center justify-end gap-2 sm:gap-3 lg:gap-4 shrink-0">
           <!-- Search Jump -->
-          <button id="headerSearchBtn" class="hidden lg:inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.16em] uppercase text-ink-950 dark:text-bone-50 hover:opacity-65 transition-opacity whitespace-nowrap shrink-0">
+          <button id="headerSearchBtn" class="hidden lg:inline-flex items-center gap-1.5 p-1 text-[11px] font-medium tracking-[0.16em] uppercase text-ink-950 dark:text-bone-50 hover:opacity-65 transition-opacity whitespace-nowrap shrink-0" title="Search Vouchers">
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
-            <span class="hidden xl:inline">Search</span>
+            <span class="hidden 2xl:inline">Search</span>
           </button>
 
-          <!-- Profile / Display Name -->
-          <button id="openProfileBtn" class="inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.16em] uppercase text-ink-950 dark:text-bone-50 hover:opacity-65 transition-opacity whitespace-nowrap shrink-0" title="Edit Display Name">
-            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <!-- Profile / Sign In Button -->
+          <button id="openProfileBtn" class="inline-flex items-center gap-1.5 px-2 sm:px-2.5 py-1.5 border border-ink-950/20 dark:border-bone-50/20 hover:border-ink-950 dark:hover:border-bone-50 text-[10px] sm:text-[11px] font-semibold tracking-[0.14em] uppercase text-ink-950 dark:text-bone-50 transition-colors whitespace-nowrap shrink-0" title="Account / Sign In">
+            <span id="authStatusDot" class="hidden w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 shrink-0"></span>
+            <svg id="authUserIcon" class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
-            <span id="headerUserName" class="hidden 2xl:inline max-w-[85px] truncate">Connecting</span>
+            <span id="headerUserName" class="max-w-[74px] xl:max-w-[100px] truncate">Sign In</span>
             <span id="headerAvatar" class="hidden">?</span>
           </button>
 
           <!-- Saved / Wishlist Count -->
-          <button id="headerSavedBtn" class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-medium tracking-[0.16em] uppercase text-ink-950 dark:text-bone-50 hover:opacity-65 transition-opacity whitespace-nowrap shrink-0" title="Filter Saved Vouchers">
+          <button id="headerSavedBtn" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium tracking-[0.14em] uppercase text-ink-950 dark:text-bone-50 hover:opacity-65 transition-opacity whitespace-nowrap shrink-0" title="Filter Saved Vouchers">
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
             </svg>
-            <span class="hidden xl:inline">Saved (<span id="headerSavedCount" class="tabular-nums">0</span>)</span>
+            <span class="hidden 2xl:inline">Saved </span>(<span id="headerSavedCount" class="tabular-nums">0</span>)
           </button>
 
           <!-- Karma Counter -->
-          <div class="inline-flex items-center gap-1.5 text-[11px] font-semibold tracking-[0.16em] uppercase text-ink-950 dark:text-bone-50 whitespace-nowrap shrink-0" title="Karma Balance (Share: +2, Claim single-use: -1)">
+          <div class="inline-flex items-center gap-1 text-[11px] font-semibold tracking-[0.14em] uppercase text-ink-950 dark:text-bone-50 whitespace-nowrap shrink-0" title="Karma Balance (Share: +2, Claim single-use: -1)">
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
             </svg>
-            <span><span class="hidden sm:inline">Karma </span>(<span id="headerKarma" class="tabular-nums">--</span>)</span>
+            <span><span class="hidden xl:inline">Karma </span>(<span id="headerKarma" class="tabular-nums">--</span>)</span>
           </div>
 
           <!-- Theme Toggle (Desktop) -->
@@ -167,7 +168,7 @@
           </button>
 
           <!-- Share CTA -->
-          <button id="openSubmitModalBtn" class="px-3.5 py-2 bg-ink-950 dark:bg-bone-50 hover:bg-ink-800 dark:hover:bg-bone-200 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.2em] uppercase transition-colors whitespace-nowrap shrink-0">
+          <button id="openSubmitModalBtn" class="px-3 sm:px-3.5 py-2 bg-ink-950 dark:bg-bone-50 hover:bg-ink-800 dark:hover:bg-bone-200 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.18em] uppercase transition-colors whitespace-nowrap shrink-0">
             + Share
           </button>
         </div>
@@ -377,22 +378,33 @@
         <div>
           <div class="text-[10px] font-semibold tracking-[0.26em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Personal Archive</div>
           <h2 class="font-wordmark text-3xl sm:text-4xl font-bold uppercase tracking-tight text-ink-950 dark:text-bone-50">My Ledger</h2>
-          <p class="text-xs sm:text-sm text-ink-600 dark:text-ink-400 mt-1">Track vouchers you have claimed and codes you have shared with the community.</p>
+          <p class="text-xs sm:text-sm text-ink-600 dark:text-ink-400 mt-1">Track vouchers you have claimed, redeemed, and shared with the community.</p>
         </div>
         <div class="text-[11px] tracking-[0.14em] uppercase text-ink-600 dark:text-ink-400 border border-ink-950/15 dark:border-bone-50/15 bg-bone-50 dark:bg-ink-900 px-4 py-2">
-          ID: <span id="activityUserId" class="font-mono text-ink-950 dark:text-bone-50 font-semibold">--</span>
+          <span id="activityAccountLabel">Guest ID</span>: <span id="activityUserId" class="font-mono text-ink-950 dark:text-bone-50 font-semibold">--</span>
         </div>
       </div>
 
-      <!-- Claimed by Me -->
+      <!-- Guest Sign-In Prompt inside Ledger -->
+      <div id="ledgerAuthPrompt" class="hidden flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-6 bg-bone-50 dark:bg-ink-900 border border-ink-950/20 dark:border-bone-50/20">
+        <div class="space-y-1">
+          <div class="text-[10px] font-semibold tracking-[0.22em] uppercase text-ink-600 dark:text-ink-400">Account Required For Saving History</div>
+          <p class="text-sm font-medium text-ink-950 dark:text-bone-50">Sign in or create a free account so every coupon you share or redeem stays permanently linked to your profile.</p>
+        </div>
+        <button id="ledgerSignInBtn" class="px-6 py-2.5 bg-ink-950 dark:bg-bone-50 hover:bg-ink-800 dark:hover:bg-bone-200 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.2em] uppercase transition-colors shrink-0">
+          Sign In / Join
+        </button>
+      </div>
+
+      <!-- Claimed & Redeemed by Me -->
       <div class="space-y-4">
         <div class="flex items-center justify-between border-b border-ink-950/10 dark:border-bone-50/10 pb-2.5">
-          <h3 class="text-xs font-semibold tracking-[0.22em] uppercase text-ink-950 dark:text-bone-50">Claimed Vouchers</h3>
+          <h3 class="text-xs font-semibold tracking-[0.22em] uppercase text-ink-950 dark:text-bone-50">Claimed &amp; Redeemed Vouchers</h3>
           <span id="myClaimedBadge" class="font-mono text-xs font-semibold text-ink-950 dark:text-bone-50">0</span>
         </div>
         <div id="myClaimedGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         <div id="myClaimedEmpty" class="hidden bg-bone-50 dark:bg-ink-900 border border-ink-950/15 dark:border-bone-50/15 p-10 text-center text-xs tracking-wide text-ink-600 dark:text-ink-400">
-          You haven't claimed any single-use vouchers yet. Browse <strong class="text-ink-950 dark:text-bone-50 uppercase tracking-wider">Vault</strong> to claim one.
+          You haven't claimed or redeemed any vouchers yet. Browse <strong class="text-ink-950 dark:text-bone-50 uppercase tracking-wider">Vault</strong> to claim or copy one.
         </div>
       </div>
 
@@ -500,68 +512,69 @@
         <!-- Smart Extract Box (On-Device OCR + Optional Gemini AI) -->
         <div class="bg-bone-100 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-semibold tracking-[0.22em] uppercase text-ink-950 dark:text-bone-50">Smart Auto-Fill (OCR + AI)</span>
-            <span class="text-[10px] tracking-[0.14em] uppercase text-ink-600 dark:text-ink-400">SMS / Email / Screenshot</span>
+            <div class="text-[10px] font-semibold tracking-[0.22em] uppercase text-ink-950 dark:text-bone-50">Smart Screenshot / Text Extract</div>
+            <span class="text-[9px] tracking-[0.18em] uppercase text-ink-600 dark:text-ink-400">Free On-Device OCR</span>
           </div>
 
           <textarea
             id="aiPasteInput"
             rows="2"
-            placeholder="Paste raw promo text here (e.g., 'Use code ZOMATO150 to get ₹150 off on orders above ₹499. Valid till tomorrow 11 PM')"
-            class="w-full px-3 py-2 bg-bone-50 dark:bg-ink-900 border border-ink-950/15 dark:border-bone-50/15 text-xs sm:text-sm text-ink-950 dark:text-bone-50 placeholder-ink-600/50 dark:placeholder-ink-400/50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50 resize-none"
+            placeholder="Paste raw promo SMS/email text here, or upload a scratch-card screenshot below..."
+            class="w-full px-3 py-2 bg-bone-50 dark:bg-ink-900 border border-ink-950/15 dark:border-bone-50/15 text-xs text-ink-950 dark:text-bone-50 placeholder-ink-600/60 dark:placeholder-ink-400/60 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50 resize-none"
           ></textarea>
 
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-            <label class="flex items-center gap-2 px-3.5 py-2 bg-bone-50 dark:bg-ink-900 border border-ink-950/15 dark:border-bone-50/15 hover:border-ink-950 dark:hover:border-bone-50 cursor-pointer text-[11px] tracking-[0.12em] uppercase text-ink-800 dark:text-bone-200 transition-colors">
-              <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <label for="aiImageInput" class="flex-1 cursor-pointer flex items-center gap-2 px-3 py-2 bg-bone-50 dark:bg-ink-900 border border-dashed border-ink-950/30 dark:border-bone-50/30 hover:border-ink-950 dark:hover:border-bone-50 text-xs text-ink-600 dark:text-ink-400 transition-colors min-w-0">
+              <svg class="w-4 h-4 shrink-0 text-ink-950 dark:text-bone-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              <span id="aiImageLabel" class="truncate max-w-[200px]">Upload screenshot</span>
+              <span id="aiImageLabel" class="truncate">Upload screenshot</span>
               <input id="aiImageInput" type="file" accept="image/*" class="hidden" />
             </label>
 
-            <button type="button" id="aiExtractBtn" class="px-5 py-2 bg-ink-950 dark:bg-bone-50 hover:bg-ink-800 dark:hover:bg-bone-200 disabled:opacity-50 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.2em] uppercase transition-colors">
+            <button type="button" id="aiExtractBtn" class="px-4 py-2 bg-ink-950 dark:bg-bone-50 hover:bg-ink-800 dark:hover:bg-bone-200 disabled:opacity-50 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.2em] uppercase transition-colors shrink-0">
               <span id="aiExtractBtnText">Auto-Fill Details</span>
             </button>
           </div>
+
           <p id="aiStatusMsg" class="hidden text-xs font-medium"></p>
         </div>
 
-        <!-- Coupon Form -->
+        <!-- Coupon Submission Form -->
         <form id="couponForm" class="space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Brand / Platform *</label>
-              <input id="formBrand" type="text" required placeholder="e.g., Zomato, Amazon, Uber" class="w-full px-3.5 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-sm text-ink-950 dark:text-bone-50 placeholder-ink-600/45 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50" />
+              <label for="formBrand" class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Brand / Merchant *</label>
+              <input id="formBrand" type="text" required maxlength="60" placeholder="e.g., Zomato, ixigo, Myntra" class="w-full px-3.5 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-sm text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50" />
             </div>
             <div>
-              <label class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Coupon Code *</label>
-              <input id="formCode" type="text" required placeholder="e.g., SAVE25 or GPAY-9X4K" class="w-full px-3.5 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-sm font-mono uppercase text-ink-950 dark:text-bone-50 placeholder-ink-600/45 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50" />
+              <label for="formCode" class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Coupon Code *</label>
+              <input id="formCode" type="text" required maxlength="40" placeholder="e.g., GPAY875" class="w-full px-3.5 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 font-mono text-sm uppercase text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50" />
             </div>
           </div>
 
           <div>
-            <label class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Offer Title *</label>
-            <input id="formTitle" type="text" required placeholder="e.g., ₹150 off on orders above ₹499" class="w-full px-3.5 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-sm text-ink-950 dark:text-bone-50 placeholder-ink-600/45 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50" />
+            <label for="formTitle" class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Offer Headline *</label>
+            <input id="formTitle" type="text" required maxlength="100" placeholder="e.g., Flat ₹150 off on orders above ₹499" class="w-full px-3.5 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-sm text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50" />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Category *</label>
-              <select id="formCategory" class="w-full px-3 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-sm text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50">
-                <option value="Food & Dining">Food &amp; Dining</option>
+              <label for="formCategory" class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Category *</label>
+              <select id="formCategory" class="w-full px-3 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-xs text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50">
+                <option value="Food & Dining">Food & Dining</option>
                 <option value="Shopping">Shopping</option>
                 <option value="Travel">Travel</option>
-                <option value="Tech & SaaS">Tech &amp; SaaS</option>
+                <option value="Tech & SaaS">Tech & SaaS</option>
                 <option value="Entertainment">Entertainment</option>
                 <option value="Other">Other</option>
               </select>
             </div>
             <div>
-              <label class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Region *</label>
-              <select id="formRegion" class="w-full px-3 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-sm text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50">
-                <option value="Global">Global</option>
+              <label for="formRegion" class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Region *</label>
+              <select id="formRegion" class="w-full px-3 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-xs text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50">
                 <option value="India">India</option>
+                <option value="Global">Global</option>
                 <option value="US">US</option>
                 <option value="EU">EU</option>
                 <option value="UK">UK</option>
@@ -569,8 +582,8 @@
               </select>
             </div>
             <div>
-              <label class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Code Type *</label>
-              <select id="formCodeType" class="w-full px-3 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-sm text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50">
+              <label for="formCodeType" class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Code Type *</label>
+              <select id="formCodeType" class="w-full px-3 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-xs text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50">
                 <option value="single-use">Single-Use Unique</option>
                 <option value="reusable">Reusable Promo</option>
               </select>
@@ -579,20 +592,20 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Expiry Date &amp; Time *</label>
-              <input id="formExpiry" type="datetime-local" required class="w-full px-3.5 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-sm text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50" />
+              <label for="formExpiry" class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Expires On *</label>
+              <input id="formExpiry" type="datetime-local" required class="w-full px-3.5 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-xs text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50" />
             </div>
             <div>
-              <label class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Terms / Min Spend</label>
-              <input id="formTerms" type="text" placeholder="e.g., Valid on app only, min cart ₹499" class="w-full px-3.5 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-sm text-ink-950 dark:text-bone-50 placeholder-ink-600/45 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50" />
+              <label for="formTerms" class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Terms / Min Spend (Optional)</label>
+              <input id="formTerms" type="text" maxlength="160" placeholder="e.g., Min spend ₹499, valid for all users" class="w-full px-3.5 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-sm text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50" />
             </div>
           </div>
 
-          <div class="pt-4 flex items-center justify-end gap-3 border-t border-ink-950/15 dark:border-bone-50/15">
-            <button type="button" id="cancelSubmitBtn" class="px-5 py-2.5 border border-ink-950/20 dark:border-bone-50/20 hover:border-ink-950 dark:hover:border-bone-50 text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-950 dark:text-bone-50 transition-colors">
+          <div class="flex items-center justify-end gap-3 pt-4 border-t border-ink-950/10 dark:border-bone-50/10">
+            <button type="button" id="cancelSubmitBtn" class="px-5 py-2.5 border border-ink-950/20 dark:border-bone-50/20 text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-950 dark:text-bone-50 hover:border-ink-950 dark:hover:border-bone-50 transition-colors">
               Cancel
             </button>
-            <button type="submit" id="submitCouponBtn" class="px-6 py-2.5 bg-ink-950 dark:bg-bone-50 hover:bg-ink-800 dark:hover:bg-bone-200 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.2em] uppercase transition-colors">
+            <button type="submit" id="submitCouponBtn" class="px-6 py-2.5 bg-ink-950 dark:bg-bone-50 hover:bg-ink-800 dark:hover:bg-bone-200 disabled:opacity-50 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.2em] uppercase transition-colors">
               Publish (+2 Karma)
             </button>
           </div>
@@ -601,13 +614,84 @@
     </div>
   </div>
 
-  <!-- ==================== PROFILE / DISPLAY NAME MODAL ==================== -->
+  <!-- ==================== SIGN IN / CREATE ACCOUNT MODAL ==================== -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-950/75 backdrop-blur-sm">
+    <div class="bg-bone-50 dark:bg-ink-900 border border-ink-950/20 dark:border-bone-50/20 w-full max-w-md p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-ink-950/10 dark:border-bone-50/10 pb-3">
+        <div>
+          <div class="text-[10px] font-semibold tracking-[0.24em] uppercase text-ink-600 dark:text-ink-400">Member Access</div>
+          <h3 id="authModalTitle" class="font-wordmark text-xl font-bold uppercase text-ink-950 dark:text-bone-50">Sign In To CodePass</h3>
+        </div>
+        <button id="closeAuthModalBtn" class="p-1.5 text-ink-600 dark:text-ink-400 hover:text-ink-950 dark:hover:text-bone-50">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Dynamic Reason Context -->
+      <p id="authModalContext" class="text-xs text-ink-600 dark:text-ink-400 leading-relaxed">
+        Sign in or create an account to share coupons, redeem codes, and permanently save your Karma &amp; Ledger history.
+      </p>
+
+      <!-- Mode Switch Tabs -->
+      <div class="grid grid-cols-2 border border-ink-950/15 dark:border-bone-50/15 bg-bone-100/70 dark:bg-ink-950 p-1">
+        <button type="button" id="authTabSignIn" class="py-2 text-[10px] font-semibold tracking-[0.2em] uppercase bg-ink-950 dark:bg-bone-50 text-bone-50 dark:text-ink-950 transition-colors">
+          Sign In
+        </button>
+        <button type="button" id="authTabSignUp" class="py-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 hover:text-ink-950 dark:hover:text-bone-50 transition-colors">
+          Create Account
+        </button>
+      </div>
+
+      <!-- Google One-Click Sign-In -->
+      <button type="button" id="googleAuthBtn" class="w-full py-2.5 px-4 bg-bone-100/80 dark:bg-ink-950 border border-ink-950/20 dark:border-bone-50/20 hover:border-ink-950 dark:hover:border-bone-50 flex items-center justify-center gap-2.5 text-[11px] font-semibold tracking-[0.16em] uppercase text-ink-950 dark:text-bone-50 transition-colors">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+          <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+        </svg>
+        <span>Continue With Google</span>
+      </button>
+
+      <div class="flex items-center gap-3">
+        <div class="h-px flex-1 bg-ink-950/15 dark:bg-bone-50/15"></div>
+        <span class="text-[10px] tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400">Or With Email</span>
+        <div class="h-px flex-1 bg-ink-950/15 dark:bg-bone-50/15"></div>
+      </div>
+
+      <!-- Email / Password Auth Form -->
+      <form id="authForm" class="space-y-3.5">
+        <div id="authNameGroup" class="hidden">
+          <label for="authNameInput" class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Display Name *</label>
+          <input id="authNameInput" type="text" maxlength="32" placeholder="e.g., Prithviraj" class="w-full px-3.5 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-sm text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50" />
+        </div>
+        <div>
+          <label for="authEmailInput" class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Email Address *</label>
+          <input id="authEmailInput" type="email" required autocomplete="email" placeholder="you@example.com" class="w-full px-3.5 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-sm text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50" />
+        </div>
+        <div>
+          <label for="authPasswordInput" class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Password *</label>
+          <input id="authPasswordInput" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters" class="w-full px-3.5 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-sm text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50" />
+        </div>
+
+        <p id="authErrorMsg" class="hidden text-xs font-medium text-rose-700 dark:text-rose-400 leading-relaxed"></p>
+
+        <button type="submit" id="authSubmitBtn" class="w-full py-3 bg-ink-950 dark:bg-bone-50 hover:bg-ink-800 dark:hover:bg-bone-200 disabled:opacity-50 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.22em] uppercase transition-colors">
+          Sign In
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== PROFILE / ACCOUNT MODAL ==================== -->
   <div id="profileModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-950/75 backdrop-blur-sm">
     <div class="bg-bone-50 dark:bg-ink-900 border border-ink-950/20 dark:border-bone-50/20 w-full max-w-md p-6 space-y-5 shadow-2xl">
       <div class="flex items-center justify-between border-b border-ink-950/10 dark:border-bone-50/10 pb-3">
         <div>
-          <div class="text-[10px] font-semibold tracking-[0.24em] uppercase text-ink-600 dark:text-ink-400">Account</div>
-          <h3 class="font-wordmark text-xl font-bold uppercase text-ink-950 dark:text-bone-50">Display Name</h3>
+          <div class="text-[10px] font-semibold tracking-[0.24em] uppercase text-ink-600 dark:text-ink-400">Member Account</div>
+          <h3 class="font-wordmark text-xl font-bold uppercase text-ink-950 dark:text-bone-50">Your Profile</h3>
         </div>
         <button id="closeProfileModalBtn" class="p-1.5 text-ink-600 dark:text-ink-400 hover:text-ink-950 dark:hover:text-bone-50">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
@@ -615,15 +699,33 @@
           </svg>
         </button>
       </div>
-      <p class="text-xs text-ink-600 dark:text-ink-400 leading-relaxed">Choose the name shown on vouchers you share and in the Patrons leaderboard.</p>
+
+      <!-- Signed-in Email & Status Summary -->
+      <div class="p-3.5 bg-bone-100/80 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="text-[10px] font-semibold tracking-[0.18em] uppercase text-emerald-700 dark:text-emerald-400">Signed In &amp; Synced</div>
+          <div id="profileEmailDisplay" class="text-xs font-mono text-ink-950 dark:text-bone-50 truncate mt-0.5">--</div>
+        </div>
+        <div class="text-right shrink-0">
+          <div class="text-[9px] tracking-[0.18em] uppercase text-ink-600 dark:text-ink-400">Karma</div>
+          <div id="profileKarmaDisplay" class="font-mono text-sm font-bold text-ink-950 dark:text-bone-50">0</div>
+        </div>
+      </div>
+
+      <p class="text-xs text-ink-600 dark:text-ink-400 leading-relaxed">Choose the display name shown on vouchers you share and in the Patrons leaderboard.</p>
       <form id="profileForm" class="space-y-4">
         <div>
-          <label class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Display Name</label>
+          <label for="profileNameInput" class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Display Name</label>
           <input id="profileNameInput" type="text" required maxlength="32" placeholder="e.g., Rohan_K" class="w-full px-3.5 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-sm text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50" />
         </div>
-        <div class="flex justify-end gap-2.5 pt-2">
-          <button type="button" id="cancelProfileBtn" class="px-4 py-2 border border-ink-950/20 dark:border-bone-50/20 text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-950 dark:text-bone-50">Cancel</button>
-          <button type="submit" class="px-5 py-2 bg-ink-950 dark:bg-bone-50 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.2em] uppercase">Save</button>
+        <div class="flex items-center justify-between gap-2.5 pt-2 border-t border-ink-950/10 dark:border-bone-50/10">
+          <button type="button" id="signOutBtn" class="px-4 py-2 border border-rose-700/40 text-rose-700 dark:text-rose-400 hover:bg-rose-700 hover:text-white text-[10px] font-semibold tracking-[0.2em] uppercase transition-colors">
+            Sign Out
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" id="cancelProfileBtn" class="px-4 py-2 border border-ink-950/20 dark:border-bone-50/20 text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-950 dark:text-bone-50">Cancel</button>
+            <button type="submit" class="px-5 py-2 bg-ink-950 dark:bg-bone-50 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.2em] uppercase">Save</button>
+          </div>
         </div>
       </form>
     </div>
@@ -635,7 +737,17 @@
   <!-- Firebase & Application Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getAuth,
+      signInAnonymously,
+      signInWithCustomToken,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      GoogleAuthProvider,
+      signInWithPopup,
+      updateProfile
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
     import {
       getFirestore,
       collection,
@@ -693,6 +805,12 @@
     let savedCouponIds = new Set();
     let pendingDeleteId = null;
     let pendingDeleteTimer = null;
+    let authMode = 'signin';
+    let pendingPostAuthAction = null;
+    let listenersAttached = false;
+    let unsubscribeCoupons = null;
+    let unsubscribeUsers = null;
+    let isAuthTransitioning = false;
 
     let aiImageBase64 = null;
     let aiImageMimeType = null;
@@ -846,27 +964,49 @@
     function updateSavedOnlyBtnUI() {
       const btn = document.getElementById('savedOnlyBtn');
       if (!btn) return;
-      if (showSavedOnly) {
-        btn.classList.add('bg-ink-950', 'dark:bg-bone-50', 'text-bone-50', 'dark:text-ink-950', 'border-ink-950', 'dark:border-bone-50');
-        btn.classList.remove('bg-bone-50', 'dark:bg-ink-900', 'text-ink-950', 'dark:text-bone-50');
-      } else {
-        btn.classList.remove('bg-ink-950', 'dark:bg-bone-50', 'text-bone-50', 'dark:text-ink-950', 'border-ink-950', 'dark:border-bone-50');
-        btn.classList.add('bg-bone-50', 'dark:bg-ink-900', 'text-ink-950', 'dark:text-bone-50');
+      btn.classList.toggle('bg-ink-950', showSavedOnly);
+      btn.classList.toggle('dark:bg-bone-50', showSavedOnly);
+      btn.classList.toggle('text-bone-50', showSavedOnly);
+      btn.classList.toggle('dark:text-ink-950', showSavedOnly);
+      btn.classList.toggle('bg-bone-50', !showSavedOnly);
+      btn.classList.toggle('dark:bg-ink-900', !showSavedOnly);
+      btn.classList.toggle('text-ink-950', !showSavedOnly);
+      btn.classList.toggle('dark:text-bone-50', !showSavedOnly);
+    }
+
+    function isRegisteredUser() {
+      if (isLocalMode) {
+        return Boolean(currentUserProfile && currentUserProfile.authProvider && currentUserProfile.authProvider !== 'guest');
       }
+      return Boolean(currentUser && !currentUser.isAnonymous);
     }
 
     function updateHeaderUserUI() {
       const nameEl = document.getElementById('headerUserName');
       const avatarEl = document.getElementById('headerAvatar');
+      const statusDot = document.getElementById('authStatusDot');
       const karmaEl = document.getElementById('headerKarma');
       const activityIdEl = document.getElementById('activityUserId');
+      const activityAccountLabel = document.getElementById('activityAccountLabel');
 
-      const displayName = currentUserProfile?.displayName || 'Patron';
-      if (nameEl) nameEl.textContent = displayName;
+      const registered = isRegisteredUser();
+      const displayName = currentUserProfile?.displayName || currentUser?.displayName || 'Patron';
+
+      if (nameEl) {
+        nameEl.textContent = registered ? displayName : 'Sign In';
+      }
+      if (statusDot) {
+        statusDot.classList.toggle('hidden', !registered);
+      }
       if (avatarEl) avatarEl.textContent = displayName.charAt(0).toUpperCase();
       if (karmaEl) karmaEl.textContent = currentUserProfile?.karma ?? 0;
+      if (activityAccountLabel) {
+        activityAccountLabel.textContent = registered ? 'Account' : 'Guest ID';
+      }
       if (activityIdEl) {
-        activityIdEl.textContent = currentUser ? currentUser.uid.slice(0, 10).toUpperCase() : '--';
+        activityIdEl.textContent = registered
+          ? (currentUserProfile?.email || currentUser?.email || currentUser.uid.slice(0, 10).toUpperCase())
+          : (currentUser ? currentUser.uid.slice(0, 10).toUpperCase() : '--');
       }
     }
 
@@ -910,11 +1050,16 @@
       if (!me) {
         me = {
           uid,
-          displayName: `Patron_${uid.slice(-4).toUpperCase()}`,
+          displayName: `Guest_${uid.slice(-4).toUpperCase()}`,
+          email: '',
+          authProvider: 'guest',
           karma: 3,
           sharedCount: 0,
+          claimedCount: 0,
+          redeemedCount: 0,
           workedReceived: 0,
-          createdAt: Date.now()
+          createdAt: Date.now(),
+          lastLoginAt: Date.now()
         };
         allUsers.push(me);
       }
@@ -939,31 +1084,103 @@
       return null;
     }
 
-    async function ensureUserProfile(uid) {
+    function createGuestProfile(uid) {
+      return {
+        uid,
+        displayName: `Guest_${String(uid || '0000').slice(-4).toUpperCase()}`,
+        email: '',
+        authProvider: 'guest',
+        karma: 3,
+        sharedCount: 0,
+        claimedCount: 0,
+        redeemedCount: 0,
+        workedReceived: 0,
+        createdAt: Date.now(),
+        lastLoginAt: Date.now()
+      };
+    }
+
+    function detachRealtimeListeners() {
+      if (typeof unsubscribeCoupons === 'function') {
+        unsubscribeCoupons();
+        unsubscribeCoupons = null;
+      }
+      if (typeof unsubscribeUsers === 'function') {
+        unsubscribeUsers();
+        unsubscribeUsers = null;
+      }
+      listenersAttached = false;
+    }
+
+    async function runWithAuthRetry(operation) {
+      try {
+        return await operation();
+      } catch (err) {
+        if (err?.code === 'permission-denied' && auth?.currentUser) {
+          await auth.currentUser.getIdToken(true).catch(() => {});
+          await new Promise((resolve) => setTimeout(resolve, 350));
+          return await operation();
+        }
+        throw err;
+      }
+    }
+
+    async function ensureUserProfile(user, extraFields = {}) {
+      const uid = typeof user === 'string' ? user : user.uid;
+      const isAnon = typeof user === 'object' ? Boolean(user.isAnonymous) : true;
+
+      if (isAnon) {
+        currentUserProfile = createGuestProfile(uid);
+        updateHeaderUserUI();
+        return;
+      }
+
+      const userEmail = extraFields.email || (typeof user === 'object' ? user.email || '' : '');
+      const providerId = extraFields.authProvider || (user?.providerData?.[0]?.providerId === 'google.com' ? 'google' : 'email');
+      const preferredName = (extraFields.displayName || (typeof user === 'object' ? user.displayName || '' : '')).trim();
+
       const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', uid);
-      const snap = await getDoc(userRef);
+      const snap = await runWithAuthRetry(() => getDoc(userRef));
+
       if (snap.exists()) {
-        currentUserProfile = { uid, ...snap.data() };
+        const existing = snap.data();
+        const updates = { lastLoginAt: Date.now() };
+        if (userEmail && existing.email !== userEmail) updates.email = userEmail;
+        if (existing.authProvider !== providerId) updates.authProvider = providerId;
+        if (preferredName && (!existing.displayName || existing.displayName.startsWith('Patron_') || existing.displayName.startsWith('Guest_'))) {
+          updates.displayName = preferredName;
+        }
+        await runWithAuthRetry(() => updateDoc(userRef, updates)).catch(() => {});
+        currentUserProfile = { uid, ...existing, ...updates };
       } else {
+        const fallbackName = preferredName || (userEmail ? userEmail.split('@')[0] : `Patron_${uid.slice(0, 5).toUpperCase()}`);
         const newProfile = {
           uid,
-          displayName: `Patron_${uid.slice(0, 5).toUpperCase()}`,
+          displayName: fallbackName,
+          email: userEmail,
+          authProvider: providerId,
           karma: 3,
           sharedCount: 0,
+          claimedCount: 0,
+          redeemedCount: 0,
           workedReceived: 0,
-          createdAt: Date.now()
+          createdAt: Date.now(),
+          lastLoginAt: Date.now()
         };
-        await setDoc(userRef, newProfile);
+        await runWithAuthRetry(() => setDoc(userRef, newProfile));
         currentUserProfile = newProfile;
       }
       updateHeaderUserUI();
     }
 
     function setupRealtimeListeners() {
+      if (listenersAttached || !db || isLocalMode) return;
+      listenersAttached = true;
+
       const couponsCol = collection(db, 'artifacts', appId, 'public', 'data', 'coupons');
       const usersCol = collection(db, 'artifacts', appId, 'public', 'data', 'users');
 
-      onSnapshot(
+      unsubscribeCoupons = onSnapshot(
         couponsCol,
         (snapshot) => {
           allCoupons = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -972,8 +1189,10 @@
           renderAllViews();
         },
         (err) => {
+          if (isAuthTransitioning) return;
           console.error('Firestore coupons listener error:', err);
           if (err?.code === 'permission-denied') {
+            detachRealtimeListeners();
             initLocalMode('Firestore Rules Needed: In Firebase Console → Firestore → Rules, publish the CodePass security rules. Running in Local Mode for now.');
           } else {
             showStatusBanner('Could not sync live vouchers. Check your internet connection or Firebase settings.');
@@ -981,11 +1200,11 @@
         }
       );
 
-      onSnapshot(
+      unsubscribeUsers = onSnapshot(
         usersCol,
         (snapshot) => {
           allUsers = snapshot.docs.map((d) => ({ uid: d.id, ...d.data() }));
-          if (currentUser) {
+          if (currentUser && isRegisteredUser()) {
             const updatedMe = allUsers.find((u) => u.uid === currentUser.uid);
             if (updatedMe) {
               currentUserProfile = updatedMe;
@@ -995,6 +1214,7 @@
           renderLeaderboard();
         },
         (err) => {
+          if (isAuthTransitioning) return;
           console.error('Firestore users listener error:', err);
         }
       );
@@ -1012,15 +1232,20 @@
         auth = getAuth(app);
         db = getFirestore(app);
 
-        let cred;
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          cred = await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          cred = await signInAnonymously(auth);
+        // Wait for any persisted signed-in session (Email/Google) before falling back to guest auth
+        await auth.authStateReady();
+
+        if (!auth.currentUser) {
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
         }
 
-        currentUser = cred.user;
-        await ensureUserProfile(currentUser.uid);
+        currentUser = auth.currentUser;
+        await currentUser.getIdToken().catch(() => {});
+        await ensureUserProfile(currentUser);
         setupRealtimeListeners();
       } catch (err) {
         console.error('Firebase init error:', err);
@@ -1036,31 +1261,311 @@
     }
 
     // ==========================================
-    // 4. INTERACTIVE COUPON ACTIONS (GLOBAL HANDLERS)
+    // 4. AUTHENTICATION FLOW & INTERACTIVE COUPON ACTIONS
     // ==========================================
+    function switchAuthMode(mode) {
+      authMode = mode === 'signup' ? 'signup' : 'signin';
+      const isSignUp = authMode === 'signup';
+
+      document.getElementById('authModalTitle').textContent = isSignUp ? 'Create Account' : 'Sign In To CodePass';
+      document.getElementById('authSubmitBtn').textContent = isSignUp ? 'Create Account' : 'Sign In';
+
+      const nameGroup = document.getElementById('authNameGroup');
+      const nameInput = document.getElementById('authNameInput');
+      nameGroup.classList.toggle('hidden', !isSignUp);
+      nameInput.required = isSignUp;
+
+      const pwdInput = document.getElementById('authPasswordInput');
+      pwdInput.autocomplete = isSignUp ? 'new-password' : 'current-password';
+
+      const tabIn = document.getElementById('authTabSignIn');
+      const tabUp = document.getElementById('authTabSignUp');
+      const activeClasses = ['bg-ink-950', 'dark:bg-bone-50', 'text-bone-50', 'dark:text-ink-950'];
+      const inactiveClasses = ['text-ink-600', 'dark:text-ink-400'];
+
+      activeClasses.forEach((cls) => {
+        tabIn.classList.toggle(cls, !isSignUp);
+        tabUp.classList.toggle(cls, isSignUp);
+      });
+      inactiveClasses.forEach((cls) => {
+        tabIn.classList.toggle(cls, isSignUp);
+        tabUp.classList.toggle(cls, !isSignUp);
+      });
+
+      const errEl = document.getElementById('authErrorMsg');
+      errEl.textContent = '';
+      errEl.classList.add('hidden');
+    }
+
+    function openAuthModal(mode = 'signin', reasonMessage = '') {
+      document.getElementById('authForm').reset();
+      switchAuthMode(mode);
+      const ctxEl = document.getElementById('authModalContext');
+      ctxEl.textContent = reasonMessage || 'Sign in or create a free account so every coupon you share or redeem is permanently stored in your profile.';
+      document.getElementById('authModal').classList.remove('hidden');
+    }
+
+    function closeAuthModal(clearPending = true) {
+      document.getElementById('authModal').classList.add('hidden');
+      if (clearPending) {
+        pendingPostAuthAction = null;
+      }
+    }
+
+    function requireAuth(reasonMessage, onAuthenticated) {
+      if (isRegisteredUser()) {
+        onAuthenticated();
+        return true;
+      }
+      pendingPostAuthAction = onAuthenticated;
+      openAuthModal('signin', reasonMessage);
+      return false;
+    }
+
+    async function finishAuthenticationFlow(welcomeMsg) {
+      updateHeaderUserUI();
+      renderAllViews();
+      const nextAction = pendingPostAuthAction;
+      closeAuthModal(true);
+      showToast(welcomeMsg, 'success');
+      if (typeof nextAction === 'function') {
+        await nextAction();
+      }
+    }
+
+    function formatFirebaseAuthError(err) {
+      const code = err?.code || '';
+      if (code === 'auth/operation-not-allowed') {
+        return 'This login method is not enabled yet in Firebase Console. Go to Security → Authentication → Sign-in method to turn it on.';
+      }
+      if (code === 'auth/email-already-in-use' || code === 'auth/credential-already-in-use') {
+        return 'An account with this email already exists. Switch to "Sign In" above.';
+      }
+      if (code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found') {
+        return 'Incorrect email or password. Please check your credentials or create a new account.';
+      }
+      if (code === 'auth/weak-password') {
+        return 'Password is too weak. Please use at least 6 characters.';
+      }
+      if (code === 'auth/invalid-email') {
+        return 'Please enter a valid email address.';
+      }
+      if (code === 'auth/popup-closed-by-user') {
+        return 'Google sign-in popup was closed before completing.';
+      }
+      if (code === 'auth/unauthorized-domain') {
+        return 'This domain is not authorized for Google Sign-In yet. Add your site domain under Firebase Authentication → Settings → Authorized domains.';
+      }
+      return err?.message || 'Authentication failed. Please try again.';
+    }
+
+    async function handleEmailAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById('authEmailInput').value.trim().toLowerCase();
+      const password = document.getElementById('authPasswordInput').value;
+      const displayName = document.getElementById('authNameInput').value.trim();
+      const errEl = document.getElementById('authErrorMsg');
+      const submitBtn = document.getElementById('authSubmitBtn');
+
+      errEl.classList.add('hidden');
+      errEl.textContent = '';
+
+      if (authMode === 'signup' && !displayName) {
+        errEl.textContent = 'Please enter a display name.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = authMode === 'signup' ? 'Creating Account...' : 'Signing In...';
+
+      try {
+        if (isLocalMode) {
+          let account = allUsers.find((u) => (u.email || '').toLowerCase() === email);
+          if (authMode === 'signup') {
+            if (account) throw new Error('An account with this email already exists locally. Switch to Sign In.');
+            currentUserProfile.displayName = displayName;
+            currentUserProfile.email = email;
+            currentUserProfile.authProvider = 'email';
+            currentUserProfile.lastLoginAt = Date.now();
+          } else {
+            if (!account) throw new Error('No local account found for this email. Switch to Create Account.');
+            currentUser = { uid: account.uid };
+            currentUserProfile = account;
+            currentUserProfile.lastLoginAt = Date.now();
+          }
+          saveLocalState();
+          await finishAuthenticationFlow(`Welcome, ${currentUserProfile.displayName}!`);
+          return;
+        }
+
+        isAuthTransitioning = true;
+        detachRealtimeListeners();
+
+        if (authMode === 'signup') {
+          const userCred = await createUserWithEmailAndPassword(auth, email, password);
+          currentUser = userCred.user;
+          await updateProfile(currentUser, { displayName }).catch(() => {});
+          await currentUser.getIdToken(true).catch(() => {});
+          await ensureUserProfile(currentUser, { displayName, email, authProvider: 'email' });
+          isAuthTransitioning = false;
+          setupRealtimeListeners();
+          await finishAuthenticationFlow(`Account created! Welcome, ${currentUserProfile.displayName}.`);
+        } else {
+          const userCred = await signInWithEmailAndPassword(auth, email, password);
+          currentUser = userCred.user;
+          await currentUser.getIdToken(true).catch(() => {});
+          await ensureUserProfile(currentUser, { email, authProvider: 'email' });
+          isAuthTransitioning = false;
+          setupRealtimeListeners();
+          await finishAuthenticationFlow(`Signed in as ${currentUserProfile.displayName}.`);
+        }
+      } catch (err) {
+        isAuthTransitioning = false;
+        if (!isLocalMode && auth?.currentUser) {
+          setupRealtimeListeners();
+        }
+        console.error('Email auth error:', err);
+        errEl.textContent = formatFirebaseAuthError(err);
+        errEl.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = authMode === 'signup' ? 'Create Account' : 'Sign In';
+      }
+    }
+
+    async function handleGoogleAuth() {
+      const errEl = document.getElementById('authErrorMsg');
+      const googleBtn = document.getElementById('googleAuthBtn');
+      errEl.classList.add('hidden');
+      errEl.textContent = '';
+
+      if (isLocalMode) {
+        errEl.textContent = 'Google Sign-In requires a live Firebase connection. Use Email/Password while in Local Mode.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      googleBtn.disabled = true;
+      try {
+        isAuthTransitioning = true;
+        detachRealtimeListeners();
+
+        const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        const userCred = await signInWithPopup(auth, provider);
+        currentUser = userCred.user;
+        await currentUser.getIdToken(true).catch(() => {});
+        await ensureUserProfile(currentUser, {
+          displayName: currentUser.displayName || '',
+          email: currentUser.email || '',
+          authProvider: 'google'
+        });
+        isAuthTransitioning = false;
+        setupRealtimeListeners();
+        await finishAuthenticationFlow(`Signed in with Google as ${currentUserProfile.displayName}.`);
+      } catch (err) {
+        isAuthTransitioning = false;
+        if (!isLocalMode && auth?.currentUser) {
+          setupRealtimeListeners();
+        }
+        console.error('Google auth error:', err);
+        errEl.textContent = formatFirebaseAuthError(err);
+        errEl.classList.remove('hidden');
+      } finally {
+        googleBtn.disabled = false;
+      }
+    }
+
+    async function handleSignOut() {
+      try {
+        closeProfileModal();
+        if (isLocalMode) {
+          const guestUid = 'local_' + Math.random().toString(36).slice(2, 10);
+          currentUser = { uid: guestUid };
+          currentUserProfile = createGuestProfile(guestUid);
+          allUsers.push(currentUserProfile);
+          saveLocalState();
+          updateHeaderUserUI();
+          renderAllViews();
+          showToast('Signed out. Browsing as Guest.', 'info');
+          return;
+        }
+
+        // Cleanly unsubscribe Firestore listeners BEFORE clearing auth so they never throw permission-denied
+        isAuthTransitioning = true;
+        detachRealtimeListeners();
+
+        await signOut(auth);
+        const guestCred = await signInAnonymously(auth);
+        currentUser = guestCred.user;
+        await currentUser.getIdToken(true).catch(() => {});
+        currentUserProfile = createGuestProfile(currentUser.uid);
+
+        isAuthTransitioning = false;
+        setupRealtimeListeners();
+        updateHeaderUserUI();
+        renderAllViews();
+        showToast('Signed out cleanly. You can sign back in anytime.', 'info');
+      } catch (err) {
+        isAuthTransitioning = false;
+        if (!isLocalMode && auth?.currentUser) {
+          setupRealtimeListeners();
+        }
+        console.error('Sign out error:', err);
+        showToast('Could not sign out. Please refresh and try again.', 'error');
+      }
+    }
+
     window.handleCopyCode = async function (couponIdOrCode) {
       const found = allCoupons.find((c) => c.id === couponIdOrCode);
       const codeToCopy = found ? found.code : couponIdOrCode;
       if (!codeToCopy) return;
 
-      try {
-        if (navigator.clipboard && window.isSecureContext) {
-          await navigator.clipboard.writeText(codeToCopy);
-        } else {
-          const ta = document.createElement('textarea');
-          ta.value = codeToCopy;
-          ta.style.position = 'fixed';
-          ta.style.opacity = '0';
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          document.execCommand('copy');
-          ta.remove();
+      const performCopyAndRecord = async () => {
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(codeToCopy);
+          } else {
+            const ta = document.createElement('textarea');
+            ta.value = codeToCopy;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.focus();
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+          }
+
+          if (found && currentUser && found.codeType !== 'single-use' && found.sharedBy !== currentUser.uid) {
+            const redeemedList = Array.isArray(found.redeemedBy) ? found.redeemedBy : [];
+            if (!redeemedList.includes(currentUser.uid)) {
+              if (isLocalMode) {
+                found.redeemedBy = [...redeemedList, currentUser.uid];
+                currentUserProfile.redeemedCount = (currentUserProfile.redeemedCount || 0) + 1;
+                saveLocalState();
+                renderAllViews();
+              } else {
+                const couponRef = doc(db, 'artifacts', appId, 'public', 'data', 'coupons', found.id);
+                const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUser.uid);
+                await updateDoc(couponRef, { redeemedBy: arrayUnion(currentUser.uid) }).catch(() => {});
+                await updateDoc(userRef, { redeemedCount: increment(1) }).catch(() => {});
+              }
+            }
+          }
+
+          showToast(`Copied "${codeToCopy}" & saved to your Ledger.`, 'success');
+        } catch (err) {
+          console.error('Copy failed:', err);
+          showToast('Could not copy automatically—select and copy the code manually.', 'warning');
         }
-        showToast(`Copied "${codeToCopy}" to clipboard.`, 'success');
-      } catch (err) {
-        console.error('Copy failed:', err);
-        showToast('Could not copy automatically—select and copy the code manually.', 'warning');
+      };
+
+      if (found && found.sharedBy !== currentUser?.uid) {
+        requireAuth('Sign in or create an account to redeem this coupon and save it in your Ledger.', performCopyAndRecord);
+      } else {
+        await performCopyAndRecord();
       }
     };
 
@@ -1078,48 +1583,54 @@
     };
 
     window.handleClaimCoupon = async function (couponId) {
-      if (!currentUser || !currentUserProfile) {
-        showToast('Still connecting—please try again in a moment.', 'warning');
-        return;
-      }
-
-      const coupon = allCoupons.find((c) => c.id === couponId);
-      if (!coupon) return;
-
-      if (coupon.claimedBy) {
-        showToast('This voucher has already been claimed.', 'warning');
-        return;
-      }
-
-      if ((currentUserProfile.karma || 0) < 1) {
-        showToast('You need at least 1 Karma to claim a single-use code. Share an unused code to earn +2 Karma!', 'warning');
-        return;
-      }
-
-      try {
-        if (isLocalMode) {
-          coupon.claimedBy = currentUser.uid;
-          coupon.claimedAt = Date.now();
-          currentUserProfile.karma = Math.max(0, (currentUserProfile.karma || 0) - 1);
-          saveLocalState();
-          updateHeaderUserUI();
-          renderAllViews();
-        } else {
-          const couponRef = doc(db, 'artifacts', appId, 'public', 'data', 'coupons', couponId);
-          const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUser.uid);
-          await updateDoc(couponRef, {
-            claimedBy: currentUser.uid,
-            claimedAt: Date.now()
-          });
-          await updateDoc(userRef, {
-            karma: increment(-1)
-          });
+      requireAuth('Sign in or create an account to claim this voucher and permanently store it in your Ledger.', async () => {
+        if (!currentUser || !currentUserProfile) {
+          showToast('Still connecting—please try again in a moment.', 'warning');
+          return;
         }
-        showToast('Voucher claimed (-1 Karma). Copy it now or view it anytime in Ledger.', 'success');
-      } catch (err) {
-        console.error('Claim coupon error:', err);
-        showToast('Could not claim voucher. Please try again.', 'error');
-      }
+
+        const coupon = allCoupons.find((c) => c.id === couponId);
+        if (!coupon) return;
+
+        if (coupon.claimedBy) {
+          showToast('This voucher has already been claimed.', 'warning');
+          return;
+        }
+
+        if ((currentUserProfile.karma || 0) < 1) {
+          showToast('You need at least 1 Karma to claim a single-use code. Share an unused code to earn +2 Karma!', 'warning');
+          return;
+        }
+
+        try {
+          if (isLocalMode) {
+            coupon.claimedBy = currentUser.uid;
+            coupon.claimedByName = currentUserProfile.displayName || 'Member';
+            coupon.claimedAt = Date.now();
+            currentUserProfile.karma = Math.max(0, (currentUserProfile.karma || 0) - 1);
+            currentUserProfile.claimedCount = (currentUserProfile.claimedCount || 0) + 1;
+            saveLocalState();
+            updateHeaderUserUI();
+            renderAllViews();
+          } else {
+            const couponRef = doc(db, 'artifacts', appId, 'public', 'data', 'coupons', couponId);
+            const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUser.uid);
+            await updateDoc(couponRef, {
+              claimedBy: currentUser.uid,
+              claimedByName: currentUserProfile.displayName || 'Member',
+              claimedAt: Date.now()
+            });
+            await updateDoc(userRef, {
+              karma: increment(-1),
+              claimedCount: increment(1)
+            });
+          }
+          showToast('Voucher claimed (-1 Karma). Saved permanently in your Ledger!', 'success');
+        } catch (err) {
+          console.error('Claim coupon error:', err);
+          showToast('Could not claim voucher. Please try again.', 'error');
+        }
+      });
     };
 
     window.handleReleaseCoupon = async function (couponId) {
@@ -1130,6 +1641,7 @@
       try {
         if (isLocalMode) {
           coupon.claimedBy = null;
+          coupon.claimedByName = null;
           coupon.claimedAt = null;
           currentUserProfile.karma = (currentUserProfile.karma || 0) + 1;
           saveLocalState();
@@ -1140,6 +1652,7 @@
           const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUser.uid);
           await updateDoc(couponRef, {
             claimedBy: null,
+            claimedByName: null,
             claimedAt: null
           });
           await updateDoc(userRef, {
@@ -1154,64 +1667,66 @@
     };
 
     window.handleVoteCoupon = async function (couponId, worked) {
-      if (!currentUser) return;
-      const coupon = allCoupons.find((c) => c.id === couponId);
-      if (!coupon) return;
+      requireAuth('Sign in or create an account to vote on whether this voucher worked.', async () => {
+        if (!currentUser) return;
+        const coupon = allCoupons.find((c) => c.id === couponId);
+        if (!coupon) return;
 
-      const votedUsers = Array.isArray(coupon.votedUsers) ? coupon.votedUsers : [];
-      if (votedUsers.includes(currentUser.uid)) {
-        showToast('You already voted on this voucher.', 'info');
-        return;
-      }
+        const votedUsers = Array.isArray(coupon.votedUsers) ? coupon.votedUsers : [];
+        if (votedUsers.includes(currentUser.uid)) {
+          showToast('You already voted on this voucher.', 'info');
+          return;
+        }
 
-      const nextFailedCount = (coupon.failedVotes || 0) + (worked ? 0 : 1);
-      const willAutoHide = !worked && nextFailedCount >= AUTO_HIDE_FAILED_THRESHOLD;
-      const shouldRewardSharer = worked && coupon.sharedBy && coupon.sharedBy !== currentUser.uid;
+        const nextFailedCount = (coupon.failedVotes || 0) + (worked ? 0 : 1);
+        const willAutoHide = !worked && nextFailedCount >= AUTO_HIDE_FAILED_THRESHOLD;
+        const shouldRewardSharer = worked && coupon.sharedBy && coupon.sharedBy !== currentUser.uid;
 
-      try {
-        if (isLocalMode) {
-          if (worked) {
-            coupon.workedVotes = (coupon.workedVotes || 0) + 1;
+        try {
+          if (isLocalMode) {
+            if (worked) {
+              coupon.workedVotes = (coupon.workedVotes || 0) + 1;
+            } else {
+              coupon.failedVotes = (coupon.failedVotes || 0) + 1;
+            }
+            coupon.votedUsers = [...votedUsers, currentUser.uid];
+            if (shouldRewardSharer) {
+              const sharer = allUsers.find((u) => u.uid === coupon.sharedBy);
+              if (sharer) {
+                sharer.karma = (sharer.karma || 0) + 1;
+                sharer.workedReceived = (sharer.workedReceived || 0) + 1;
+              }
+            }
+            saveLocalState();
+            renderAllViews();
           } else {
-            coupon.failedVotes = (coupon.failedVotes || 0) + 1;
-          }
-          coupon.votedUsers = [...votedUsers, currentUser.uid];
-          if (shouldRewardSharer) {
-            const sharer = allUsers.find((u) => u.uid === coupon.sharedBy);
-            if (sharer) {
-              sharer.karma = (sharer.karma || 0) + 1;
-              sharer.workedReceived = (sharer.workedReceived || 0) + 1;
+            const couponRef = doc(db, 'artifacts', appId, 'public', 'data', 'coupons', couponId);
+            await updateDoc(couponRef, {
+              [worked ? 'workedVotes' : 'failedVotes']: increment(1),
+              votedUsers: arrayUnion(currentUser.uid)
+            });
+
+            if (shouldRewardSharer) {
+              const sharerRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', coupon.sharedBy);
+              await updateDoc(sharerRef, {
+                karma: increment(1),
+                workedReceived: increment(1)
+              }).catch(() => {});
             }
           }
-          saveLocalState();
-          renderAllViews();
-        } else {
-          const couponRef = doc(db, 'artifacts', appId, 'public', 'data', 'coupons', couponId);
-          await updateDoc(couponRef, {
-            [worked ? 'workedVotes' : 'failedVotes']: increment(1),
-            votedUsers: arrayUnion(currentUser.uid)
-          });
 
-          if (shouldRewardSharer) {
-            const sharerRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', coupon.sharedBy);
-            await updateDoc(sharerRef, {
-              karma: increment(1),
-              workedReceived: increment(1)
-            }).catch(() => {});
+          if (willAutoHide) {
+            showToast(`Marked as Failed — this code hit ${AUTO_HIDE_FAILED_THRESHOLD} Failed votes and was auto-hidden from the Vault.`, 'warning');
+          } else if (worked) {
+            showToast('Thanks for verifying! (+1 Karma awarded to the sharer)', 'success');
+          } else {
+            showToast('Marked as Failed. Thanks for keeping the Vault clean.', 'info');
           }
+        } catch (err) {
+          console.error('Vote coupon error:', err);
+          showToast('Could not submit your vote. Please try again.', 'error');
         }
-
-        if (willAutoHide) {
-          showToast(`Marked as Failed — this code hit ${AUTO_HIDE_FAILED_THRESHOLD} Failed votes and was auto-hidden from the Vault.`, 'warning');
-        } else if (worked) {
-          showToast('Thanks for verifying! (+1 Karma awarded to the sharer)', 'success');
-        } else {
-          showToast('Marked as Failed. Thanks for keeping the Vault clean.', 'info');
-        }
-      } catch (err) {
-        console.error('Vote coupon error:', err);
-        showToast('Could not submit your vote. Please try again.', 'error');
-      }
+      });
     };
 
     window.handleDeleteCoupon = async function (couponId) {
@@ -1271,7 +1786,6 @@
       return tesseractLoadPromise;
     }
 
-    // Enhances dark-mode screenshots (e.g., GPay/PhonePe) into crisp dark-on-light text for accurate OCR
     function preprocessImageForOCR(base64, mimeType) {
       return new Promise((resolve, reject) => {
         const img = new Image();
@@ -1291,7 +1805,6 @@
             const imageData = ctx.getImageData(0, 0, w, h);
             const data = imageData.data;
 
-            // Detect dark-mode background by sampling luminance
             let lumSum = 0;
             let sampleCount = 0;
             for (let i = 0; i < data.length; i += 16) {
@@ -1300,7 +1813,6 @@
             }
             const isDarkMode = sampleCount > 0 && (lumSum / sampleCount) < 128;
 
-            // Grayscale + auto-invert for dark mode + contrast boost
             const contrast = 1.45;
             for (let i = 0; i < data.length; i += 4) {
               let g = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
@@ -1330,21 +1842,18 @@
         oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11
       };
 
-      // Pattern 1: "January 20, 2027" or "Jan 31 2027"
       const mdyMatch = text.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/i);
       if (mdyMatch) {
         const dt = new Date(Number(mdyMatch[3]), months[mdyMatch[1].toLowerCase()], Number(mdyMatch[2]), 23, 59, 0);
         if (!Number.isNaN(dt.getTime()) && dt.getTime() > Date.now()) return dt;
       }
 
-      // Pattern 2: "20 January 2027" or "31 Jan 2027"
       const dmyMatch = text.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?),?\s+(20\d{2})\b/i);
       if (dmyMatch) {
         const dt = new Date(Number(dmyMatch[3]), months[dmyMatch[2].toLowerCase()], Number(dmyMatch[1]), 23, 59, 0);
         if (!Number.isNaN(dt.getTime()) && dt.getTime() > Date.now()) return dt;
       }
 
-      // Pattern 3: DD/MM/YYYY or DD-MM-YYYY
       const numMatch = text.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
       if (numMatch) {
         const d = Number(numMatch[1]);
@@ -1354,7 +1863,6 @@
         if (!Number.isNaN(dt.getTime()) && dt.getTime() > Date.now()) return dt;
       }
 
-      // Pattern 4: Relative ("tomorrow", "today", "in X days/hours")
       if (/\btomorrow\b/i.test(text)) {
         const dt = new Date(Date.now() + 24 * 60 * 60 * 1000);
         dt.setHours(23, 59, 0, 0);
@@ -1382,7 +1890,6 @@
         .filter((l) => l.length > 0);
       const lowerAll = rawText.toLowerCase();
 
-      // 1. Detect Coupon Code
       const ignoredTokens = new Set([
         'VALID', 'ONLY', 'HERE', 'ABOVE', 'BELOW', 'TODAY', 'APPLY', 'COPIED', 'DETAILS',
         'EXPIRES', 'TERMS', 'OFFER', 'SPONSORED', 'REDEEM', 'VOLTE', 'INDIA', 'INDIAN',
@@ -1431,7 +1938,6 @@
         code = bestCode;
       }
 
-      // 2. Detect Brand
       const knownBrands = [
         ['bombay shaving company', 'Bombay Shaving Company'],
         ['bombay shaving', 'Bombay Shaving Company'],
@@ -1501,7 +2007,6 @@
         }
       }
 
-      // 3. Detect Offer Title
       let title = '';
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i].replace(/^[•·*|\-]+\s*/, '').trim();
@@ -1519,7 +2024,6 @@
         }
       }
 
-      // 4. Detect Category
       let category = 'Shopping';
       if (/(?:ixigo|flight|hotel|bus|train|travel|airline|makemytrip|goibibo|cleartrip|uber|ola|rapido|cab|ride)/i.test(lowerAll)) {
         category = 'Travel';
@@ -1531,7 +2035,6 @@
         category = 'Tech & SaaS';
       }
 
-      // 5. Detect Region
       let region = 'Global';
       if (/(?:₹|rs\.?\s*\d|inr\b|india|indian|upi|gpay|phonepe|paytm|ixigo|zomato|swiggy|flipkart|myntra|bombay)/i.test(lowerAll)) {
         region = 'India';
@@ -1543,17 +2046,14 @@
         region = 'EU';
       }
 
-      // 6. Detect Code Type
       const looksUniqueCode = Boolean(code && code.length >= 10 && /[A-Z]/.test(code) && /\d/.test(code));
       const mentionsReusable = /valid for all users|reusable|multiple times/i.test(lowerAll);
       const codeType = (looksUniqueCode && !mentionsReusable) || /unique|scratch card|single[\s-]use/i.test(lowerAll)
         ? 'single-use'
         : 'reusable';
 
-      // 7. Detect Expiry Date
       const expiryDate = parseExpiryFromText(rawText);
 
-      // 8. Detect Concise Terms
       const termMatches = [];
       for (const rawLine of lines) {
         const clean = rawLine.replace(/^[•·*|\-]+\s*/, '').trim();
@@ -1827,6 +2327,11 @@ Text provided: ${rawText || '(See attached image)'}`;
                   Copy
                 </button>
               </div>
+              ${mode === 'shared' && coupon.claimedBy ? `
+                <div class="text-[10px] tracking-[0.14em] uppercase text-emerald-700 dark:text-emerald-400 font-semibold">
+                  Claimed by ${escapeHtml(coupon.claimedByName || 'a member')}
+                </div>
+              ` : ''}
               ${isClaimedByMe ? `
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
@@ -1861,16 +2366,18 @@ Text provided: ${rawText || '(See attached image)'}`;
           `;
         }
       } else {
+        const redeemedCount = Array.isArray(coupon.redeemedBy) ? coupon.redeemedBy.length : 0;
+        const canViewReusableCode = isRegisteredUser() || isOwner;
         actionArea = `
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-bone-100/80 dark:bg-ink-950 border border-ink-950/20 dark:border-bone-50/20">
-              <code class="text-sm font-mono font-semibold text-ink-950 dark:text-bone-50 tracking-wider truncate">${escapeHtml(coupon.code)}</code>
+              <code class="text-sm font-mono font-semibold ${canViewReusableCode ? 'text-ink-950 dark:text-bone-50 tracking-wider' : 'text-ink-400 tracking-widest select-none'} truncate">${canViewReusableCode ? escapeHtml(coupon.code) : '••••-••••'}</code>
               <button onclick="handleCopyCode('${safeId}')" class="px-3 py-1 bg-ink-950 dark:bg-bone-50 hover:opacity-80 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.18em] uppercase shrink-0 transition-opacity">
-                Copy
+                ${canViewReusableCode ? 'Copy' : 'Sign In & Copy'}
               </button>
             </div>
             <div class="flex items-center justify-between text-[11px]">
-              <span class="tracking-wide text-ink-600 dark:text-ink-400">Trust: <strong class="text-ink-950 dark:text-bone-50">${trust.label}</strong></span>
+              <span class="tracking-wide text-ink-600 dark:text-ink-400">Trust: <strong class="text-ink-950 dark:text-bone-50">${trust.label}</strong>${redeemedCount > 0 ? ` &bull; ${redeemedCount} used` : ''}</span>
               <div class="flex items-center gap-1.5">
                 <button onclick="handleVoteCoupon('${safeId}', true)" ${hasVoted ? 'disabled' : ''} class="px-2 py-0.5 border border-ink-950/20 dark:border-bone-50/20 hover:bg-ink-950 hover:text-bone-50 dark:hover:bg-bone-50 dark:hover:text-ink-950 disabled:opacity-35 text-[10px] font-medium transition-colors" title="Worked">
                   ✓ ${coupon.workedVotes || 0}
@@ -1997,9 +2504,14 @@ Text provided: ${rawText || '(See attached image)'}`;
 
     function renderMyActivity() {
       if (!currentUser) return;
+      const ledgerPrompt = document.getElementById('ledgerAuthPrompt');
+      if (ledgerPrompt) {
+        ledgerPrompt.classList.toggle('hidden', isRegisteredUser());
+      }
+
       const myClaimed = allCoupons
-        .filter((c) => c.claimedBy === currentUser.uid)
-        .sort((a, b) => (b.claimedAt || 0) - (a.claimedAt || 0));
+        .filter((c) => c.claimedBy === currentUser.uid || (Array.isArray(c.redeemedBy) && c.redeemedBy.includes(currentUser.uid)))
+        .sort((a, b) => (b.claimedAt || b.createdAt || 0) - (a.claimedAt || a.createdAt || 0));
 
       const myShared = allCoupons
         .filter((c) => c.sharedBy === currentUser.uid)
@@ -2105,15 +2617,17 @@ Text provided: ${rawText || '(See attached image)'}`;
     }
 
     function openSubmitModal() {
-      document.getElementById('couponForm').reset();
-      document.getElementById('aiPasteInput').value = '';
-      document.getElementById('aiImageInput').value = '';
-      document.getElementById('aiImageLabel').textContent = 'Upload screenshot';
-      document.getElementById('aiStatusMsg').classList.add('hidden');
-      aiImageBase64 = null;
-      aiImageMimeType = null;
-      setDefaultExpiryInput();
-      document.getElementById('submitModal').classList.remove('hidden');
+      requireAuth('Sign in or create a free account to share a voucher and permanently earn +2 Karma.', () => {
+        document.getElementById('couponForm').reset();
+        document.getElementById('aiPasteInput').value = '';
+        document.getElementById('aiImageInput').value = '';
+        document.getElementById('aiImageLabel').textContent = 'Upload screenshot';
+        document.getElementById('aiStatusMsg').classList.add('hidden');
+        aiImageBase64 = null;
+        aiImageMimeType = null;
+        setDefaultExpiryInput();
+        document.getElementById('submitModal').classList.remove('hidden');
+      });
     }
 
     function closeSubmitModal() {
@@ -2121,8 +2635,14 @@ Text provided: ${rawText || '(See attached image)'}`;
     }
 
     function openProfileModal() {
+      if (!isRegisteredUser()) {
+        openAuthModal('signin');
+        return;
+      }
       if (currentUserProfile) {
         document.getElementById('profileNameInput').value = currentUserProfile.displayName || '';
+        document.getElementById('profileEmailDisplay').textContent = currentUserProfile.email || currentUser?.email || 'Signed-in account';
+        document.getElementById('profileKarmaDisplay').textContent = currentUserProfile.karma ?? 0;
       }
       document.getElementById('profileModal').classList.remove('hidden');
     }
@@ -2210,14 +2730,27 @@ Text provided: ${rawText || '(See attached image)'}`;
     document.getElementById('openProfileBtn').addEventListener('click', openProfileModal);
     document.getElementById('closeProfileModalBtn').addEventListener('click', closeProfileModal);
     document.getElementById('cancelProfileBtn').addEventListener('click', closeProfileModal);
+    document.getElementById('signOutBtn').addEventListener('click', handleSignOut);
     document.getElementById('profileModal').addEventListener('click', (e) => {
       if (e.target.id === 'profileModal') closeProfileModal();
     });
+
+    // Auth Modal Listeners
+    document.getElementById('closeAuthModalBtn').addEventListener('click', () => closeAuthModal(true));
+    document.getElementById('authModal').addEventListener('click', (e) => {
+      if (e.target.id === 'authModal') closeAuthModal(true);
+    });
+    document.getElementById('authTabSignIn').addEventListener('click', () => switchAuthMode('signin'));
+    document.getElementById('authTabSignUp').addEventListener('click', () => switchAuthMode('signup'));
+    document.getElementById('authForm').addEventListener('submit', handleEmailAuthSubmit);
+    document.getElementById('googleAuthBtn').addEventListener('click', handleGoogleAuth);
+    document.getElementById('ledgerSignInBtn').addEventListener('click', () => openAuthModal('signin'));
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeSubmitModal();
         closeProfileModal();
+        closeAuthModal(true);
       }
     });
 
@@ -2278,7 +2811,9 @@ Text provided: ${rawText || '(See attached image)'}`;
         sharedBy: currentUser.uid,
         sharedByName: currentUserProfile.displayName || 'Anonymous',
         claimedBy: null,
+        claimedByName: null,
         claimedAt: null,
+        redeemedBy: [],
         workedVotes: 0,
         failedVotes: 0,
         votedUsers: [],
