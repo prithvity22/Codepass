@@ -93,9 +93,12 @@
       <div class="flex items-center justify-between gap-3 sm:gap-4 h-16 sm:h-20">
 
         <!-- Left: Minimal Uppercase Navigation Links -->
-        <nav class="hidden md:flex items-center gap-4 lg:gap-6 shrink-0">
+        <nav class="hidden md:flex items-center gap-3 lg:gap-5 shrink-0">
           <button data-tab="explore" class="nav-tab text-[11px] font-semibold tracking-[0.2em] uppercase pb-0.5 border-b border-ink-950 dark:border-bone-50 text-ink-950 dark:text-bone-50 transition-all whitespace-nowrap">
             Vault
+          </button>
+          <button data-tab="requests" class="nav-tab text-[11px] font-medium tracking-[0.2em] uppercase pb-0.5 border-b border-transparent text-ink-600 dark:text-ink-400 hover:text-ink-950 dark:hover:text-bone-50 transition-all whitespace-nowrap">
+            Requests<span id="navRequestsCount" class="ml-1 font-mono text-[10px] opacity-75"></span>
           </button>
           <button data-tab="activity" class="nav-tab text-[11px] font-medium tracking-[0.2em] uppercase pb-0.5 border-b border-transparent text-ink-600 dark:text-ink-400 hover:text-ink-950 dark:hover:text-bone-50 transition-all whitespace-nowrap">
             Ledger
@@ -150,7 +153,7 @@
           </button>
 
           <!-- Karma Counter -->
-          <div class="inline-flex items-center gap-1 text-[11px] font-semibold tracking-[0.14em] uppercase text-ink-950 dark:text-bone-50 whitespace-nowrap shrink-0" title="Karma Balance (Share: +2, Claim single-use: -1)">
+          <div class="inline-flex items-center gap-1 text-[11px] font-semibold tracking-[0.14em] uppercase text-ink-950 dark:text-bone-50 whitespace-nowrap shrink-0" title="Karma Balance (Share: +2, Fulfill Request: +3, Claim single-use: -1)">
             <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
               <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
             </svg>
@@ -175,14 +178,17 @@
       </div>
 
       <!-- Mobile Navigation Tabs -->
-      <div class="flex md:hidden items-center justify-center gap-6 pb-3 border-t border-ink-950/5 dark:border-bone-50/5 pt-2.5">
-        <button data-tab="explore" class="nav-tab text-[10px] font-semibold tracking-[0.2em] uppercase pb-0.5 border-b border-ink-950 dark:border-bone-50 text-ink-950 dark:text-bone-50">
+      <div class="flex md:hidden items-center justify-center gap-4 pb-3 border-t border-ink-950/5 dark:border-bone-50/5 pt-2.5 overflow-x-auto no-scrollbar">
+        <button data-tab="explore" class="nav-tab text-[10px] font-semibold tracking-[0.2em] uppercase pb-0.5 border-b border-ink-950 dark:border-bone-50 text-ink-950 dark:text-bone-50 whitespace-nowrap">
           Vault
         </button>
-        <button data-tab="activity" class="nav-tab text-[10px] font-medium tracking-[0.2em] uppercase pb-0.5 border-b border-transparent text-ink-600 dark:text-ink-400">
+        <button data-tab="requests" class="nav-tab text-[10px] font-medium tracking-[0.2em] uppercase pb-0.5 border-b border-transparent text-ink-600 dark:text-ink-400 whitespace-nowrap">
+          Requests<span id="navRequestsCountMobile" class="ml-0.5 font-mono text-[9px] opacity-75"></span>
+        </button>
+        <button data-tab="activity" class="nav-tab text-[10px] font-medium tracking-[0.2em] uppercase pb-0.5 border-b border-transparent text-ink-600 dark:text-ink-400 whitespace-nowrap">
           Ledger
         </button>
-        <button data-tab="leaderboard" class="nav-tab text-[10px] font-medium tracking-[0.2em] uppercase pb-0.5 border-b border-transparent text-ink-600 dark:text-ink-400">
+        <button data-tab="leaderboard" class="nav-tab text-[10px] font-medium tracking-[0.2em] uppercase pb-0.5 border-b border-transparent text-ink-600 dark:text-ink-400 whitespace-nowrap">
           Patrons
         </button>
       </div>
@@ -235,16 +241,19 @@
             CODEPASS
           </h1>
           <p class="mt-4 sm:mt-6 text-[11px] sm:text-xs tracking-[0.28em] uppercase text-ink-600 dark:text-ink-400 text-center">
-            Peer-to-Peer Voucher Exchange &nbsp;&bull;&nbsp; Zero Waste &nbsp;&bull;&nbsp; AI OCR Ready
+            Peer-to-Peer Voucher Exchange &nbsp;&bull;&nbsp; Zero Waste &nbsp;&bull;&nbsp; Auto OCR Ready
           </p>
         </div>
 
         <!-- Bottom Bar: Sharp Black CTA + Underlined Link + Right Season Label -->
         <div class="mt-6 sm:mt-8 flex flex-col sm:flex-row sm:items-end justify-between gap-6">
           <!-- Left CTAs -->
-          <div class="flex flex-wrap items-center gap-6">
+          <div class="flex flex-wrap items-center gap-4 sm:gap-5">
             <button id="heroShareBtn" class="px-7 py-3.5 bg-ink-950 dark:bg-bone-50 hover:bg-ink-800 dark:hover:bg-bone-200 text-bone-50 dark:text-ink-950 text-[11px] font-semibold tracking-[0.22em] uppercase transition-colors">
               Share A Code
+            </button>
+            <button id="heroRequestBtn" class="px-6 py-3.5 border border-ink-950 dark:border-bone-50 hover:bg-ink-950 hover:text-bone-50 dark:hover:bg-bone-50 dark:hover:text-ink-950 text-ink-950 dark:text-bone-50 text-[11px] font-semibold tracking-[0.22em] uppercase transition-colors">
+              Request A Code
             </button>
             <button id="toggleEtiquetteBtn" class="group inline-flex items-center gap-2 pb-1 border-b border-ink-950 dark:border-bone-50 text-[11px] font-semibold tracking-[0.2em] uppercase text-ink-950 dark:text-bone-50 hover:opacity-65 transition-opacity">
               <span>How It Works</span>
@@ -272,14 +281,14 @@
         <!-- Collapsible How It Works Drawer -->
         <div id="etiquetteDrawer" class="hidden mt-8 pt-7 border-t border-ink-950/15 dark:border-bone-50/15 grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="space-y-1.5">
-            <div class="text-[10px] font-semibold tracking-[0.24em] uppercase text-ink-600 dark:text-ink-400">01 / Contribute</div>
-            <div class="text-sm font-semibold text-ink-950 dark:text-bone-50">Share unused codes before expiry</div>
-            <p class="text-xs text-ink-600 dark:text-ink-400 leading-relaxed">Paste raw SMS/email text or upload a scratch-card screenshot—built-in OCR extracts every field automatically and awards <strong>+2 Karma</strong>.</p>
+            <div class="text-[10px] font-semibold tracking-[0.24em] uppercase text-ink-600 dark:text-ink-400">01 / Contribute Or Fulfill</div>
+            <div class="text-sm font-semibold text-ink-950 dark:text-bone-50">Instant screenshot scan &amp; bounties</div>
+            <p class="text-xs text-ink-600 dark:text-ink-400 leading-relaxed">Upload a scratch-card screenshot and OCR auto-fills every field instantly. Earn <strong>+2 Karma</strong> per share, or <strong>+3 Bounty Karma</strong> by fulfilling a live user request.</p>
           </div>
           <div class="space-y-1.5">
             <div class="text-[10px] font-semibold tracking-[0.24em] uppercase text-ink-600 dark:text-ink-400">02 / Claim</div>
-            <div class="text-sm font-semibold text-ink-950 dark:text-bone-50">Collision-free single-use locking</div>
-            <p class="text-xs text-ink-600 dark:text-ink-400 leading-relaxed">Unique reward codes stay masked until claimed (<strong>-1 Karma</strong>), so two people never fight over the same voucher.</p>
+            <div class="text-sm font-semibold text-ink-950 dark:text-bone-50">Start with 1 Karma, give to get</div>
+            <p class="text-xs text-ink-600 dark:text-ink-400 leading-relaxed">New members start with <strong>1 Karma</strong> for their first collision-free single-use claim (<strong>-1 Karma</strong>). Share one unused voucher anytime to unlock more claims.</p>
           </div>
           <div class="space-y-1.5">
             <div class="text-[10px] font-semibold tracking-[0.24em] uppercase text-ink-600 dark:text-ink-400">03 / Verify</div>
@@ -367,6 +376,59 @@
           </button>
           <button id="emptyResetBtn" class="hidden px-6 py-3 border border-ink-950 dark:border-bone-50 text-ink-950 dark:text-bone-50 hover:bg-ink-950 hover:text-bone-50 dark:hover:bg-bone-50 dark:hover:text-ink-950 text-[11px] font-semibold tracking-[0.2em] uppercase transition-colors">
             Reset Filters
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1B: REQUESTS / BOUNTY BOARD ==================== -->
+    <section id="tab-requests" class="hidden space-y-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-ink-950/15 dark:border-bone-50/15">
+        <div>
+          <div class="text-[10px] font-semibold tracking-[0.26em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Demand Board</div>
+          <h2 class="font-wordmark text-3xl sm:text-4xl font-bold uppercase tracking-tight text-ink-950 dark:text-bone-50">Voucher Requests</h2>
+          <p class="text-xs sm:text-sm text-ink-600 dark:text-ink-400 mt-1">Need a deal right now? Post a request—anyone who fulfills an open request earns <strong class="text-ink-950 dark:text-bone-50">+3 Bounty Karma</strong>.</p>
+        </div>
+        <button id="openRequestModalBtn" class="px-6 py-3 bg-ink-950 dark:bg-bone-50 hover:bg-ink-800 dark:hover:bg-bone-200 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.2em] uppercase transition-colors shrink-0 self-start sm:self-auto">
+          + Request A Code
+        </button>
+      </div>
+
+      <!-- Filter Strip -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="inline-flex border border-ink-950/15 dark:border-bone-50/15 bg-bone-50 dark:bg-ink-900 p-1 self-start">
+          <button id="reqFilterOpen" class="px-4 py-1.5 text-[10px] font-semibold tracking-[0.18em] uppercase bg-ink-950 dark:bg-bone-50 text-bone-50 dark:text-ink-950 transition-colors">
+            Open Bounties
+          </button>
+          <button id="reqFilterFulfilled" class="px-4 py-1.5 text-[10px] font-semibold tracking-[0.18em] uppercase text-ink-600 dark:text-ink-400 hover:text-ink-950 dark:hover:text-bone-50 transition-colors">
+            Fulfilled
+          </button>
+        </div>
+
+        <select id="reqCategoryFilter" class="px-3.5 py-2.5 bg-bone-50 dark:bg-ink-900 border border-ink-950/15 dark:border-bone-50/15 text-[11px] font-medium tracking-[0.14em] uppercase text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50 self-start sm:self-auto">
+          <option value="All">All Categories</option>
+          <option value="Food & Dining">Food & Dining</option>
+          <option value="Shopping">Shopping</option>
+          <option value="Travel">Travel</option>
+          <option value="Tech & SaaS">Tech & SaaS</option>
+          <option value="Entertainment">Entertainment</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <!-- Requests Grid -->
+      <div id="requestsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+      <!-- Empty State -->
+      <div id="requestsEmpty" class="hidden text-center py-16 px-6 bg-bone-50 dark:bg-ink-900 border border-ink-950/15 dark:border-bone-50/15">
+        <div class="text-[10px] font-semibold tracking-[0.28em] uppercase text-ink-600 dark:text-ink-400 mb-2.5">00 / Quiet Board</div>
+        <h3 id="requestsEmptyTitle" class="font-wordmark text-2xl font-bold uppercase tracking-tight text-ink-950 dark:text-bone-50">No Open Requests Yet</h3>
+        <p id="requestsEmptyDesc" class="text-xs sm:text-sm text-ink-600 dark:text-ink-400 mt-2 max-w-md mx-auto leading-relaxed">
+          About to order food, book a flight, or shop online? Ask the community for a spare voucher before paying full price.
+        </p>
+        <div class="mt-6">
+          <button id="emptyRequestBtn" class="px-7 py-3 bg-ink-950 dark:bg-bone-50 hover:bg-ink-800 dark:hover:bg-bone-200 text-bone-50 dark:text-ink-950 text-[11px] font-semibold tracking-[0.2em] uppercase transition-colors">
+            Post A Request
           </button>
         </div>
       </div>
@@ -482,8 +544,10 @@
         <span class="font-wordmark font-bold text-ink-950 dark:text-bone-50 tracking-[0.22em]">CODEPASS</span>
         <span>&mdash; Edition 2026</span>
       </div>
-      <div class="flex flex-wrap items-center justify-center gap-6">
+      <div class="flex flex-wrap items-center justify-center gap-5">
+        <span>Start <strong class="text-ink-950 dark:text-bone-50">1</strong></span>
         <span>Share <strong class="text-ink-950 dark:text-bone-50">+2</strong></span>
+        <span>Bounty <strong class="text-ink-950 dark:text-bone-50">+3</strong></span>
         <span>Verified <strong class="text-ink-950 dark:text-bone-50">+1</strong></span>
         <span>Claim <strong class="text-ink-950 dark:text-bone-50">-1</strong></span>
       </div>
@@ -509,17 +573,28 @@
       <!-- Modal Scrollable Body -->
       <div class="p-6 overflow-y-auto space-y-6">
 
-        <!-- Smart Extract Box (On-Device OCR + Optional Gemini AI) -->
+        <!-- Active Request Bounty Banner (shown when fulfilling a live request) -->
+        <div id="fulfillBanner" class="hidden flex items-center justify-between gap-3 px-4 py-3 bg-ink-950 dark:bg-bone-50 text-bone-50 dark:text-ink-950">
+          <div class="min-w-0">
+            <div class="text-[9px] font-semibold tracking-[0.22em] uppercase opacity-75">Fulfilling Live Request &bull; +3 Bounty Karma</div>
+            <div id="fulfillBannerText" class="text-xs font-semibold truncate mt-0.5">--</div>
+          </div>
+          <button type="button" id="clearFulfillBtn" class="text-[10px] font-semibold tracking-[0.16em] uppercase underline underline-offset-4 shrink-0 hover:opacity-75">
+            Unlink
+          </button>
+        </div>
+
+        <!-- Smart Extract Box (Auto-Triggering On-Device OCR + Optional Gemini AI) -->
         <div class="bg-bone-100 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <div class="text-[10px] font-semibold tracking-[0.22em] uppercase text-ink-950 dark:text-bone-50">Smart Screenshot / Text Extract</div>
-            <span class="text-[9px] tracking-[0.18em] uppercase text-ink-600 dark:text-ink-400">Free On-Device OCR</span>
+            <div class="text-[10px] font-semibold tracking-[0.22em] uppercase text-ink-950 dark:text-bone-50">Instant Screenshot / Text Extract</div>
+            <span class="text-[9px] tracking-[0.18em] uppercase text-ink-600 dark:text-ink-400">Auto-Scans On Upload</span>
           </div>
 
           <textarea
             id="aiPasteInput"
             rows="2"
-            placeholder="Paste raw promo SMS/email text here, or upload a scratch-card screenshot below..."
+            placeholder="Paste raw promo SMS/email text here, or pick a scratch-card screenshot below for instant auto-fill..."
             class="w-full px-3 py-2 bg-bone-50 dark:bg-ink-900 border border-ink-950/15 dark:border-bone-50/15 text-xs text-ink-950 dark:text-bone-50 placeholder-ink-600/60 dark:placeholder-ink-400/60 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50 resize-none"
           ></textarea>
 
@@ -528,12 +603,12 @@
               <svg class="w-4 h-4 shrink-0 text-ink-950 dark:text-bone-50" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
               </svg>
-              <span id="aiImageLabel" class="truncate">Upload screenshot</span>
+              <span id="aiImageLabel" class="truncate">Upload screenshot (auto-scans)</span>
               <input id="aiImageInput" type="file" accept="image/*" class="hidden" />
             </label>
 
             <button type="button" id="aiExtractBtn" class="px-4 py-2 bg-ink-950 dark:bg-bone-50 hover:bg-ink-800 dark:hover:bg-bone-200 disabled:opacity-50 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.2em] uppercase transition-colors shrink-0">
-              <span id="aiExtractBtnText">Auto-Fill Details</span>
+              <span id="aiExtractBtnText">Scan Text / Re-Scan</span>
             </button>
           </div>
 
@@ -611,6 +686,73 @@
           </div>
         </form>
       </div>
+    </div>
+  </div>
+
+  <!-- ==================== REQUEST A CODE MODAL ==================== -->
+  <div id="requestModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink-950/75 backdrop-blur-sm">
+    <div class="bg-bone-50 dark:bg-ink-900 border border-ink-950/20 dark:border-bone-50/20 w-full max-w-lg p-6 space-y-5 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-ink-950/10 dark:border-bone-50/10 pb-3">
+        <div>
+          <div class="text-[10px] font-semibold tracking-[0.24em] uppercase text-ink-600 dark:text-ink-400">Demand Bounty</div>
+          <h3 class="font-wordmark text-xl font-bold uppercase text-ink-950 dark:text-bone-50">Request A Voucher</h3>
+        </div>
+        <button id="closeRequestModalBtn" class="p-1.5 text-ink-600 dark:text-ink-400 hover:text-ink-950 dark:hover:text-bone-50">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <p class="text-xs text-ink-600 dark:text-ink-400 leading-relaxed">
+        Tell patrons which brand you're checking out on right now. Anyone who fulfills your request with a working code earns <strong class="text-ink-950 dark:text-bone-50">+3 Bounty Karma</strong>.
+      </p>
+
+      <form id="requestForm" class="space-y-4">
+        <div>
+          <label for="reqBrand" class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Brand / App Needed *</label>
+          <input id="reqBrand" type="text" required maxlength="60" placeholder="e.g., Zomato, ixigo, Myntra, BookMyShow" class="w-full px-3.5 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-sm text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="reqCategory" class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Category *</label>
+            <select id="reqCategory" class="w-full px-3 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-xs text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50">
+              <option value="Food & Dining">Food & Dining</option>
+              <option value="Shopping">Shopping</option>
+              <option value="Travel">Travel</option>
+              <option value="Tech & SaaS">Tech & SaaS</option>
+              <option value="Entertainment">Entertainment</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+          <div>
+            <label for="reqRegion" class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">Region *</label>
+            <select id="reqRegion" class="w-full px-3 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-xs text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50">
+              <option value="India">India</option>
+              <option value="Global">Global</option>
+              <option value="US">US</option>
+              <option value="EU">EU</option>
+              <option value="UK">UK</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label for="reqDetails" class="block text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-600 dark:text-ink-400 mb-1.5">What Do You Need? *</label>
+          <textarea id="reqDetails" rows="2" required maxlength="180" placeholder="e.g., Ordering ₹600 dinner tonight—any ₹100+ off scratch card helps!" class="w-full px-3.5 py-2.5 bg-bone-100/60 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-sm text-ink-950 dark:text-bone-50 focus:outline-none focus:border-ink-950 dark:focus:border-bone-50 resize-none"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-3 pt-3 border-t border-ink-950/10 dark:border-bone-50/10">
+          <button type="button" id="cancelRequestBtn" class="px-5 py-2.5 border border-ink-950/20 dark:border-bone-50/20 text-[10px] font-semibold tracking-[0.2em] uppercase text-ink-950 dark:text-bone-50 hover:border-ink-950 dark:hover:border-bone-50 transition-colors">
+            Cancel
+          </button>
+          <button type="submit" id="submitRequestBtn" class="px-6 py-2.5 bg-ink-950 dark:bg-bone-50 hover:bg-ink-800 dark:hover:bg-bone-200 disabled:opacity-50 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.2em] uppercase transition-colors">
+            Post Request
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -782,6 +924,7 @@
     // 1. CONSTANTS & APPLICATION STATE
     // ==========================================
     const CATEGORIES = ['All', 'Food & Dining', 'Shopping', 'Travel', 'Tech & SaaS', 'Entertainment', 'Other'];
+    const STARTING_KARMA = 1;
     const AUTO_HIDE_FAILED_THRESHOLD = 3;
     const LOCAL_STORAGE_KEY = 'codepass_local_state_v1';
     const SAVED_STORAGE_KEY = 'codepass_saved_coupons_v1';
@@ -797,14 +940,19 @@
     let currentUser = null;
     let currentUserProfile = null;
     let allCoupons = [];
+    let allRequests = [];
     let allUsers = [];
 
     let activeTab = 'explore';
     let selectedCategory = 'All';
+    let requestStatusFilter = 'open';
     let showSavedOnly = false;
     let savedCouponIds = new Set();
     let pendingDeleteId = null;
     let pendingDeleteTimer = null;
+    let pendingDeleteRequestId = null;
+    let pendingDeleteRequestTimer = null;
+    let activeFulfillRequestId = null;
     let authMode = 'signin';
     let pendingPostAuthAction = null;
     let listenersAttached = false;
@@ -814,6 +962,7 @@
 
     let aiImageBase64 = null;
     let aiImageMimeType = null;
+    let isExtractingOCR = false;
 
     // ==========================================
     // 2. CORE UTILITIES, THEME & TOASTS
@@ -1019,6 +1168,7 @@
           LOCAL_STORAGE_KEY,
           JSON.stringify({
             coupons: allCoupons,
+            requests: allRequests,
             users: allUsers,
             currentUserId: currentUser?.uid || null
           })
@@ -1044,6 +1194,7 @@
       currentUser = { uid };
 
       allCoupons = Array.isArray(stored?.coupons) ? stored.coupons : [];
+      allRequests = Array.isArray(stored?.requests) ? stored.requests : [];
       allUsers = Array.isArray(stored?.users) ? stored.users : [];
 
       let me = allUsers.find((u) => u.uid === uid);
@@ -1053,7 +1204,7 @@
           displayName: `Guest_${uid.slice(-4).toUpperCase()}`,
           email: '',
           authProvider: 'guest',
-          karma: 3,
+          karma: STARTING_KARMA,
           sharedCount: 0,
           claimedCount: 0,
           redeemedCount: 0,
@@ -1090,7 +1241,7 @@
         displayName: `Guest_${String(uid || '0000').slice(-4).toUpperCase()}`,
         email: '',
         authProvider: 'guest',
-        karma: 3,
+        karma: STARTING_KARMA,
         sharedCount: 0,
         claimedCount: 0,
         redeemedCount: 0,
@@ -1159,7 +1310,7 @@
           displayName: fallbackName,
           email: userEmail,
           authProvider: providerId,
-          karma: 3,
+          karma: STARTING_KARMA,
           sharedCount: 0,
           claimedCount: 0,
           redeemedCount: 0,
@@ -1183,7 +1334,9 @@
       unsubscribeCoupons = onSnapshot(
         couponsCol,
         (snapshot) => {
-          allCoupons = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          const docs = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+          allCoupons = docs.filter((d) => d.recordType !== 'request');
+          allRequests = docs.filter((d) => d.recordType === 'request');
           document.getElementById('exploreLoading')?.classList.add('hidden');
           hideStatusBanner();
           renderAllViews();
@@ -1232,7 +1385,6 @@
         auth = getAuth(app);
         db = getFirestore(app);
 
-        // Wait for any persisted signed-in session (Email/Google) before falling back to guest auth
         await auth.authStateReady();
 
         if (!auth.currentUser) {
@@ -1492,7 +1644,6 @@
           return;
         }
 
-        // Cleanly unsubscribe Firestore listeners BEFORE clearing auth so they never throw permission-denied
         isAuthTransitioning = true;
         detachRealtimeListeners();
 
@@ -1761,6 +1912,60 @@
       } catch (err) {
         console.error('Delete coupon error:', err);
         showToast('Could not delete voucher.', 'error');
+      }
+    };
+
+    window.handleFulfillRequest = function (requestId) {
+      const req = allRequests.find((r) => r.id === requestId);
+      if (!req || req.status === 'fulfilled') return;
+      if (currentUser && req.sharedBy === currentUser.uid) {
+        showToast('You cannot fulfill your own request.', 'warning');
+        return;
+      }
+      openSubmitModal(req);
+    };
+
+    window.handleViewFulfilledRequest = function (requestId) {
+      const req = allRequests.find((r) => r.id === requestId);
+      resetFilters();
+      document.getElementById('searchInput').value = req?.brand || '';
+      switchTab('explore');
+      renderExploreFeed();
+      document.getElementById('vaultControls')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+
+    window.handleDeleteRequest = async function (requestId) {
+      if (!currentUser) return;
+      const req = allRequests.find((r) => r.id === requestId);
+      if (!req || req.sharedBy !== currentUser.uid) return;
+
+      if (pendingDeleteRequestId !== requestId) {
+        pendingDeleteRequestId = requestId;
+        clearTimeout(pendingDeleteRequestTimer);
+        pendingDeleteRequestTimer = setTimeout(() => {
+          pendingDeleteRequestId = null;
+          renderRequestsView();
+        }, 4000);
+        renderRequestsView();
+        return;
+      }
+
+      clearTimeout(pendingDeleteRequestTimer);
+      pendingDeleteRequestId = null;
+
+      try {
+        if (isLocalMode) {
+          allRequests = allRequests.filter((r) => r.id !== requestId);
+          saveLocalState();
+          renderRequestsView();
+        } else {
+          const reqRef = doc(db, 'artifacts', appId, 'public', 'data', 'coupons', requestId);
+          await deleteDoc(reqRef);
+        }
+        showToast('Request removed.', 'info');
+      } catch (err) {
+        console.error('Delete request error:', err);
+        showToast('Could not delete request.', 'error');
       }
     };
 
@@ -2176,6 +2381,7 @@
     }
 
     async function handleAIExtract() {
+      if (isExtractingOCR) return;
       const rawText = document.getElementById('aiPasteInput').value.trim();
       const statusMsg = document.getElementById('aiStatusMsg');
       const btn = document.getElementById('aiExtractBtn');
@@ -2186,6 +2392,7 @@
         return;
       }
 
+      isExtractingOCR = true;
       btn.disabled = true;
       btnText.textContent = 'Scanning...';
       statusMsg.className = 'text-xs font-medium text-ink-600 dark:text-ink-400';
@@ -2263,8 +2470,9 @@ Text provided: ${rawText || '(See attached image)'}`;
         statusMsg.className = 'text-xs font-medium text-rose-700 dark:text-rose-400';
         statusMsg.textContent = 'Could not scan automatically. Please fill the fields manually.';
       } finally {
+        isExtractingOCR = false;
         btn.disabled = false;
-        btnText.textContent = 'Auto-Fill Details';
+        btnText.textContent = 'Scan Text / Re-Scan';
       }
     }
 
@@ -2273,6 +2481,7 @@ Text provided: ${rawText || '(See attached image)'}`;
     // ==========================================
     function renderCategoryPills() {
       const container = document.getElementById('categoryPills');
+      if (!container) return;
       container.innerHTML = CATEGORIES.map((cat) => {
         const active = cat === selectedCategory;
         return `<button data-cat="${escapeHtml(cat)}" class="cat-pill text-[11px] tracking-[0.18em] uppercase whitespace-nowrap pb-1.5 border-b-2 transition-all ${
@@ -2410,19 +2619,18 @@ Text provided: ${rawText || '(See attached image)'}`;
               </div>
             </div>
 
-            <!-- Title & Terms -->
-            <div>
-              <h3 class="text-lg font-semibold text-ink-950 dark:text-bone-50 leading-snug tracking-tight">${escapeHtml(coupon.title)}</h3>
-              ${coupon.terms ? `<p class="text-xs text-ink-600 dark:text-ink-400 mt-1.5 line-clamp-2 leading-relaxed">${escapeHtml(coupon.terms)}</p>` : ''}
+            <!-- Offer Headline & Terms -->
+            <div class="space-y-1.5">
+              <h3 class="text-base sm:text-lg font-semibold leading-snug text-ink-950 dark:text-bone-50">${escapeHtml(coupon.title)}</h3>
+              ${coupon.terms ? `<p class="text-xs text-ink-600 dark:text-ink-400 leading-relaxed line-clamp-2">${escapeHtml(coupon.terms)}</p>` : ''}
             </div>
           </div>
 
-          <!-- Divider & Action Area -->
+          <!-- Action Box & Footer -->
           <div class="mt-6 pt-4 border-t border-ink-950/10 dark:border-bone-50/10 space-y-3.5">
             ${actionArea}
-
-            <div class="flex items-center justify-between pt-1 text-[10px] tracking-[0.14em] uppercase text-ink-600 dark:text-ink-400">
-              <div class="truncate">By <strong class="text-ink-950 dark:text-bone-50">${escapeHtml(coupon.sharedByName || 'Anonymous')}</strong></div>
+            <div class="flex items-center justify-between gap-2 pt-1 text-[10px] tracking-[0.14em] uppercase text-ink-600 dark:text-ink-400">
+              <div class="truncate">By <strong class="text-ink-950 dark:text-bone-50">${escapeHtml(coupon.sharedByName || 'Member')}</strong></div>
               <div class="flex items-center gap-3 shrink-0">
                 ${timeBadge}
                 ${isOwner ? `
@@ -2443,139 +2651,340 @@ Text provided: ${rawText || '(See attached image)'}`;
 
     function renderExploreFeed() {
       const now = Date.now();
-      const query = document.getElementById('searchInput').value.trim().toLowerCase();
-      const region = document.getElementById('regionFilter').value;
-      const type = document.getElementById('typeFilter').value;
-      const sort = document.getElementById('sortFilter').value;
+      const activePool = allCoupons.filter((c) => {
+        if (!c.expiresAt || c.expiresAt <= now) return false;
+        if (isAutoHiddenByFailures(c)) return false;
+        if (c.codeType === 'single-use' && c.claimedBy) return false;
+        return true;
+      });
 
-      const activePool = allCoupons.filter((c) => c.expiresAt > now && !isAutoHiddenByFailures(c));
       const expiringSoonCount = activePool.filter((c) => c.expiresAt - now <= 24 * 60 * 60 * 1000).length;
-      const totalClaimed = allCoupons.filter((c) => c.claimedBy).length;
+      const totalRescued = allCoupons.filter((c) => Boolean(c.claimedBy)).length;
 
-      document.getElementById('heroActiveCount').textContent = activePool.length;
-      document.getElementById('heroExpiringSoonCount').textContent = expiringSoonCount;
-      document.getElementById('heroClaimedCount').textContent = totalClaimed;
-      const mobileActive = document.getElementById('heroActiveCountMobile');
-      const mobileClaimed = document.getElementById('heroClaimedCountMobile');
-      if (mobileActive) mobileActive.textContent = activePool.length;
-      if (mobileClaimed) mobileClaimed.textContent = totalClaimed;
+      const heroActive = document.getElementById('heroActiveCount');
+      const heroActiveMob = document.getElementById('heroActiveCountMobile');
+      const heroExpSoon = document.getElementById('heroExpiringSoonCount');
+      const heroClaimed = document.getElementById('heroClaimedCount');
+      const heroClaimedMob = document.getElementById('heroClaimedCountMobile');
+      if (heroActive) heroActive.textContent = activePool.length;
+      if (heroActiveMob) heroActiveMob.textContent = activePool.length;
+      if (heroExpSoon) heroExpSoon.textContent = expiringSoonCount;
+      if (heroClaimed) heroClaimed.textContent = totalRescued;
+      if (heroClaimedMob) heroClaimedMob.textContent = totalRescued;
+
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+      const regionVal = document.getElementById('regionFilter')?.value || 'All';
+      const typeVal = document.getElementById('typeFilter')?.value || 'All';
+      const sortVal = document.getElementById('sortFilter')?.value || 'expiring';
 
       let filtered = activePool.filter((c) => {
-        if (c.codeType === 'single-use' && c.claimedBy && (!currentUser || c.claimedBy !== currentUser.uid)) {
-          return false;
-        }
-        if (showSavedOnly && !savedCouponIds.has(c.id)) return false;
         if (selectedCategory !== 'All' && c.category !== selectedCategory) return false;
-        if (region !== 'All' && c.region !== region) return false;
-        if (type !== 'All' && c.codeType !== type) return false;
+        if (regionVal !== 'All' && c.region !== regionVal) return false;
+        if (typeVal !== 'All' && c.codeType !== typeVal) return false;
+        if (showSavedOnly && !savedCouponIds.has(c.id)) return false;
         if (query) {
-          const haystack = `${c.brand} ${c.title} ${c.category} ${c.terms || ''} ${c.region}`.toLowerCase();
-          if (!haystack.includes(query)) return false;
+          const hay = `${c.brand || ''} ${c.title || ''} ${c.terms || ''} ${c.category || ''} ${c.region || ''}`.toLowerCase();
+          if (!hay.includes(query)) return false;
         }
         return true;
       });
 
-      filtered.sort((a, b) => {
-        if (sort === 'expiring') return a.expiresAt - b.expiresAt;
-        if (sort === 'newest') return (b.createdAt || 0) - (a.createdAt || 0);
-        if (sort === 'trust') return getSuccessRate(b).pct - getSuccessRate(a).pct;
-        return 0;
-      });
+      if (sortVal === 'expiring') {
+        filtered.sort((a, b) => (a.expiresAt || 0) - (b.expiresAt || 0));
+      } else if (sortVal === 'newest') {
+        filtered.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      } else if (sortVal === 'trust') {
+        filtered.sort((a, b) => {
+          const diff = getSuccessRate(b).pct - getSuccessRate(a).pct;
+          return diff !== 0 ? diff : (b.workedVotes || 0) - (a.workedVotes || 0);
+        });
+      }
 
       const grid = document.getElementById('couponGrid');
       const empty = document.getElementById('exploreEmpty');
-      const hasActiveFilters = query !== '' || selectedCategory !== 'All' || region !== 'All' || type !== 'All' || showSavedOnly;
+      if (!grid || !empty) return;
+
+      const hasFilters = Boolean(query || selectedCategory !== 'All' || regionVal !== 'All' || typeVal !== 'All' || showSavedOnly);
 
       if (filtered.length === 0) {
         grid.classList.add('hidden');
+        grid.innerHTML = '';
         empty.classList.remove('hidden');
-        document.getElementById('emptyResetBtn').classList.toggle('hidden', !hasActiveFilters);
-        document.getElementById('emptyStateTitle').textContent = showSavedOnly
-          ? 'No Saved Vouchers Yet'
-          : hasActiveFilters
-          ? 'No Matching Vouchers'
-          : 'No Active Vouchers Yet';
-      } else {
-        empty.classList.add('hidden');
-        grid.classList.remove('hidden');
-        grid.innerHTML = filtered.map((c) => createCouponCardHTML(c, 'explore')).join('');
+
+        const titleEl = document.getElementById('emptyStateTitle');
+        const descEl = document.getElementById('emptyStateDesc');
+        const resetBtn = document.getElementById('emptyResetBtn');
+
+        if (hasFilters) {
+          titleEl.textContent = showSavedOnly ? 'No Saved Vouchers Found' : 'No Matching Vouchers';
+          descEl.textContent = showSavedOnly
+            ? 'Tap the heart icon on any voucher in the Vault to bookmark it here for quick checkout later.'
+            : 'Try clearing your search or switching category/region filters to see all live vouchers.';
+          resetBtn.classList.remove('hidden');
+        } else {
+          titleEl.textContent = 'No Active Vouchers Yet';
+          descEl.innerHTML = 'Have an unused scratch card, food voucher, or discount code? Pass it along before it expires and earn <strong class="text-ink-950 dark:text-bone-50">+2 Karma</strong>.';
+          resetBtn.classList.add('hidden');
+        }
+        return;
       }
+
+      empty.classList.add('hidden');
+      grid.classList.remove('hidden');
+      grid.innerHTML = filtered.map((c) => createCouponCardHTML(c, 'explore')).join('');
     }
 
     function renderMyActivity() {
-      if (!currentUser) return;
-      const ledgerPrompt = document.getElementById('ledgerAuthPrompt');
-      if (ledgerPrompt) {
-        ledgerPrompt.classList.toggle('hidden', isRegisteredUser());
+      const promptEl = document.getElementById('ledgerAuthPrompt');
+      if (promptEl) {
+        promptEl.classList.toggle('hidden', isRegisteredUser());
       }
 
-      const myClaimed = allCoupons
-        .filter((c) => c.claimedBy === currentUser.uid || (Array.isArray(c.redeemedBy) && c.redeemedBy.includes(currentUser.uid)))
-        .sort((a, b) => (b.claimedAt || b.createdAt || 0) - (a.claimedAt || a.createdAt || 0));
+      const uid = currentUser?.uid || null;
+      const claimedByMe = uid
+        ? allCoupons
+            .filter(
+              (c) =>
+                c.claimedBy === uid ||
+                (c.codeType !== 'single-use' && Array.isArray(c.redeemedBy) && c.redeemedBy.includes(uid))
+            )
+            .sort((a, b) => (b.claimedAt || b.createdAt || 0) - (a.claimedAt || a.createdAt || 0))
+        : [];
 
-      const myShared = allCoupons
-        .filter((c) => c.sharedBy === currentUser.uid)
-        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const sharedByMe = uid
+        ? allCoupons
+            .filter((c) => c.sharedBy === uid)
+            .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+        : [];
 
-      document.getElementById('myClaimedBadge').textContent = myClaimed.length;
-      document.getElementById('mySharedBadge').textContent = myShared.length;
-
+      const claimedBadge = document.getElementById('myClaimedBadge');
       const claimedGrid = document.getElementById('myClaimedGrid');
       const claimedEmpty = document.getElementById('myClaimedEmpty');
-      if (myClaimed.length === 0) {
-        claimedGrid.innerHTML = '';
-        claimedEmpty.classList.remove('hidden');
-      } else {
-        claimedEmpty.classList.add('hidden');
-        claimedGrid.innerHTML = myClaimed.map((c) => createCouponCardHTML(c, 'claimed')).join('');
+      if (claimedBadge) claimedBadge.textContent = claimedByMe.length;
+      if (claimedGrid && claimedEmpty) {
+        if (claimedByMe.length === 0) {
+          claimedGrid.innerHTML = '';
+          claimedEmpty.classList.remove('hidden');
+        } else {
+          claimedEmpty.classList.add('hidden');
+          claimedGrid.innerHTML = claimedByMe.map((c) => createCouponCardHTML(c, 'claimed')).join('');
+        }
       }
 
+      const sharedBadge = document.getElementById('mySharedBadge');
       const sharedGrid = document.getElementById('mySharedGrid');
       const sharedEmpty = document.getElementById('mySharedEmpty');
-      if (myShared.length === 0) {
-        sharedGrid.innerHTML = '';
-        sharedEmpty.classList.remove('hidden');
-      } else {
-        sharedEmpty.classList.add('hidden');
-        sharedGrid.innerHTML = myShared.map((c) => createCouponCardHTML(c, 'shared')).join('');
+      if (sharedBadge) sharedBadge.textContent = sharedByMe.length;
+      if (sharedGrid && sharedEmpty) {
+        if (sharedByMe.length === 0) {
+          sharedGrid.innerHTML = '';
+          sharedEmpty.classList.remove('hidden');
+        } else {
+          sharedEmpty.classList.add('hidden');
+          sharedGrid.innerHTML = sharedByMe.map((c) => createCouponCardHTML(c, 'shared')).join('');
+        }
       }
     }
 
     function renderLeaderboard() {
       const now = Date.now();
-      const activeCount = allCoupons.filter((c) => c.expiresAt > now && !isAutoHiddenByFailures(c)).length;
-      const totalClaimed = allCoupons.filter((c) => c.claimedBy).length;
-      const totalWorked = allCoupons.reduce((acc, c) => acc + (c.workedVotes || 0), 0);
-      const totalFailed = allCoupons.reduce((acc, c) => acc + (c.failedVotes || 0), 0);
-      const rate = totalWorked + totalFailed > 0 ? Math.round((totalWorked / (totalWorked + totalFailed)) * 100) : 100;
+      const activeCount = allCoupons.filter(
+        (c) => c.expiresAt && c.expiresAt > now && !isAutoHiddenByFailures(c) && !(c.codeType === 'single-use' && c.claimedBy)
+      ).length;
+      const totalClaimed = allCoupons.filter((c) => Boolean(c.claimedBy)).length;
 
-      document.getElementById('statActiveCodes').textContent = activeCount;
-      document.getElementById('statTotalClaimed').textContent = totalClaimed;
-      document.getElementById('statSuccessRate').textContent = `${rate}%`;
+      let totalWorked = 0;
+      let totalFailed = 0;
+      allCoupons.forEach((c) => {
+        totalWorked += Number(c.workedVotes || 0);
+        totalFailed += Number(c.failedVotes || 0);
+      });
+      const totalVotes = totalWorked + totalFailed;
+      const verificationPct = totalVotes > 0 ? Math.round((totalWorked / totalVotes) * 100) : 100;
 
-      const sortedUsers = [...allUsers].sort((a, b) => (b.karma || 0) - (a.karma || 0)).slice(0, 20);
+      const statActive = document.getElementById('statActiveCodes');
+      const statClaimed = document.getElementById('statTotalClaimed');
+      const statRate = document.getElementById('statSuccessRate');
+      if (statActive) statActive.textContent = activeCount;
+      if (statClaimed) statClaimed.textContent = totalClaimed;
+      if (statRate) statRate.textContent = `${verificationPct}%`;
+
       const tbody = document.getElementById('leaderboardBody');
+      if (!tbody) return;
 
-      if (sortedUsers.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-xs tracking-widest uppercase text-ink-600 dark:text-ink-400">No members yet.</td></tr>`;
+      const ranked = [...allUsers]
+        .filter((u) => u && (u.authProvider !== 'guest' || (u.sharedCount || 0) > 0 || (u.karma || 0) > STARTING_KARMA))
+        .sort((a, b) => {
+          const kDiff = (b.karma || 0) - (a.karma || 0);
+          if (kDiff !== 0) return kDiff;
+          const sDiff = (b.sharedCount || 0) - (a.sharedCount || 0);
+          if (sDiff !== 0) return sDiff;
+          return (b.workedReceived || 0) - (a.workedReceived || 0);
+        })
+        .slice(0, 25);
+
+      if (ranked.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-10 px-6 text-center text-xs tracking-wide text-ink-600 dark:text-ink-400">
+              No ranked patrons yet. Sign in and share your first voucher to claim the #1 spot!
+            </td>
+          </tr>
+        `;
         return;
       }
 
-      tbody.innerHTML = sortedUsers
-        .map((u, idx) => {
-          const isMe = currentUser && u.uid === currentUser.uid;
+      tbody.innerHTML = ranked
+        .map((user, idx) => {
+          const isMe = currentUser && user.uid === currentUser.uid;
           const rankLabel = String(idx + 1).padStart(2, '0');
           return `
-            <tr class="${isMe ? 'bg-bone-200/60 dark:bg-ink-800/60' : 'hover:bg-bone-100/70 dark:hover:bg-ink-950/40'} transition-colors">
-              <td class="py-4 px-6 font-mono text-xs font-semibold text-ink-600 dark:text-ink-400">${rankLabel}</td>
-              <td class="py-4 px-6 font-semibold text-ink-950 dark:text-bone-50">
-                ${escapeHtml(u.displayName || 'Anonymous')}
-                ${isMe ? '<span class="ml-2 px-2 py-0.5 bg-ink-950 dark:bg-bone-50 text-bone-50 dark:text-ink-950 text-[9px] tracking-[0.18em] uppercase font-semibold">You</span>' : ''}
+            <tr class="${isMe ? 'bg-bone-100/90 dark:bg-ink-950/90 font-semibold' : 'hover:bg-bone-100/40 dark:hover:bg-ink-950/40'} transition-colors">
+              <td class="py-4 px-6 font-mono text-xs text-ink-600 dark:text-ink-400">#${rankLabel}</td>
+              <td class="py-4 px-6">
+                <div class="flex items-center gap-2.5">
+                  <span class="w-7 h-7 flex items-center justify-center bg-ink-950 dark:bg-bone-50 text-bone-50 dark:text-ink-950 text-[11px] font-bold uppercase shrink-0">
+                    ${escapeHtml((user.displayName || 'P').charAt(0))}
+                  </span>
+                  <span class="text-ink-950 dark:text-bone-50 truncate max-w-[180px] sm:max-w-xs">${escapeHtml(user.displayName || 'Patron')}</span>
+                  ${isMe ? `<span class="px-1.5 py-0.5 bg-ink-950 dark:bg-bone-50 text-bone-50 dark:text-ink-950 text-[9px] font-semibold uppercase tracking-[0.16em]">You</span>` : ''}
+                </div>
               </td>
-              <td class="py-4 px-6 text-right font-mono text-xs text-ink-600 dark:text-ink-400 tabular-nums">${u.sharedCount || 0}</td>
-              <td class="py-4 px-6 text-right font-mono text-xs text-ink-600 dark:text-ink-400 tabular-nums">${u.workedReceived || 0}</td>
-              <td class="py-4 px-6 text-right font-mono text-sm font-bold text-ink-950 dark:text-bone-50 tabular-nums">${u.karma || 0}</td>
+              <td class="py-4 px-6 text-right font-mono text-xs text-ink-950 dark:text-bone-50 tabular-nums">${user.sharedCount || 0}</td>
+              <td class="py-4 px-6 text-right font-mono text-xs text-ink-950 dark:text-bone-50 tabular-nums">${user.workedReceived || 0}</td>
+              <td class="py-4 px-6 text-right font-mono text-sm font-bold text-ink-950 dark:text-bone-50 tabular-nums">${user.karma || 0}</td>
             </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function updateRequestFilterUI() {
+      const openBtn = document.getElementById('reqFilterOpen');
+      const fulBtn = document.getElementById('reqFilterFulfilled');
+      if (!openBtn || !fulBtn) return;
+
+      const isOpen = requestStatusFilter === 'open';
+      const activeClasses = ['bg-ink-950', 'dark:bg-bone-50', 'text-bone-50', 'dark:text-ink-950'];
+      const inactiveClasses = ['text-ink-600', 'dark:text-ink-400'];
+
+      activeClasses.forEach((cls) => {
+        openBtn.classList.toggle(cls, isOpen);
+        fulBtn.classList.toggle(cls, !isOpen);
+      });
+      inactiveClasses.forEach((cls) => {
+        openBtn.classList.toggle(cls, !isOpen);
+        fulBtn.classList.toggle(cls, isOpen);
+      });
+    }
+
+    function renderRequestsView() {
+      const now = Date.now();
+      const catFilter = document.getElementById('reqCategoryFilter')?.value || 'All';
+
+      const openCount = allRequests.filter((r) => r.status !== 'fulfilled' && (!r.expiresAt || r.expiresAt > now)).length;
+      const badgeText = openCount > 0 ? `(${openCount})` : '';
+      const navDesktop = document.getElementById('navRequestsCount');
+      const navMobile = document.getElementById('navRequestsCountMobile');
+      if (navDesktop) navDesktop.textContent = badgeText;
+      if (navMobile) navMobile.textContent = badgeText;
+
+      let list = allRequests.filter((r) => {
+        const isFulfilled = r.status === 'fulfilled';
+        if (requestStatusFilter === 'open') {
+          if (isFulfilled) return false;
+          if (r.expiresAt && r.expiresAt <= now) return false;
+        } else {
+          if (!isFulfilled) return false;
+        }
+        if (catFilter !== 'All' && r.category !== catFilter) return false;
+        return true;
+      });
+
+      list.sort((a, b) => (b.fulfilledAt || b.createdAt || 0) - (a.fulfilledAt || a.createdAt || 0));
+
+      const grid = document.getElementById('requestsGrid');
+      const empty = document.getElementById('requestsEmpty');
+      if (!grid || !empty) return;
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        document.getElementById('requestsEmptyTitle').textContent =
+          requestStatusFilter === 'open' ? 'No Open Requests Yet' : 'No Fulfilled Requests Yet';
+        document.getElementById('requestsEmptyDesc').textContent =
+          requestStatusFilter === 'open'
+            ? 'About to order food, book a flight, or shop online? Ask the community for a spare voucher before paying full price.'
+            : 'Once patrons fulfill live requests, completed bounties will appear here.';
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = list
+        .map((req) => {
+          const isOwner = currentUser && req.sharedBy === currentUser.uid;
+          const isFulfilled = req.status === 'fulfilled';
+          const isConfirmingDelete = pendingDeleteRequestId === req.id;
+          const safeId = escapeHtml(req.id);
+          const countdown = req.expiresAt ? formatCountdown(req.expiresAt) : { text: 'Active', urgent: false };
+
+          const statusBadge = isFulfilled
+            ? `<span class="px-2 py-0.5 border border-emerald-700/40 text-emerald-700 dark:text-emerald-400 text-[9px] font-semibold uppercase tracking-[0.18em]">Fulfilled</span>`
+            : `<span class="px-2 py-0.5 bg-ink-950 dark:bg-bone-50 text-bone-50 dark:text-ink-950 text-[9px] font-semibold uppercase tracking-[0.18em]">+3 Bounty</span>`;
+
+          const actionArea = isFulfilled
+            ? `
+              <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-bone-100/80 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15">
+                <span class="text-[10px] tracking-[0.14em] uppercase text-emerald-700 dark:text-emerald-400 font-semibold truncate">By ${escapeHtml(req.fulfilledByName || 'Patron')}</span>
+                <button onclick="handleViewFulfilledRequest('${safeId}')" class="px-3 py-1 bg-ink-950 dark:bg-bone-50 hover:opacity-80 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.16em] uppercase shrink-0 transition-opacity">
+                  View In Vault
+                </button>
+              </div>
+            `
+            : isOwner
+            ? `
+              <div class="px-3.5 py-2.5 bg-bone-100/70 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-center text-[10px] tracking-[0.16em] uppercase text-ink-600 dark:text-ink-400">
+                Your Request &bull; Waiting For A Patron
+              </div>
+            `
+            : `
+              <button onclick="handleFulfillRequest('${safeId}')" class="w-full py-2.5 px-4 bg-ink-950 dark:bg-bone-50 hover:bg-ink-800 dark:hover:bg-bone-200 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.2em] uppercase transition-colors">
+                Fulfill Request (+3 Karma)
+              </button>
+            `;
+
+          return `
+            <article class="arch-card flex flex-col justify-between bg-bone-50 dark:bg-ink-900 border border-ink-950/15 dark:border-bone-50/15 p-6">
+              <div class="space-y-3.5">
+                <div class="flex items-start justify-between gap-3">
+                  <div class="min-w-0">
+                    <div class="text-[11px] font-bold tracking-[0.22em] uppercase text-ink-950 dark:text-bone-50 truncate">${escapeHtml(req.brand)}</div>
+                    <div class="text-[10px] tracking-[0.16em] uppercase text-ink-600 dark:text-ink-400 mt-0.5">${escapeHtml(req.category)} &bull; ${escapeHtml(req.region)}</div>
+                  </div>
+                  <div class="shrink-0">${statusBadge}</div>
+                </div>
+                <p class="text-sm text-ink-950 dark:text-bone-50 leading-relaxed">${escapeHtml(req.details || req.title || '')}</p>
+              </div>
+
+              <div class="mt-6 pt-4 border-t border-ink-950/10 dark:border-bone-50/10 space-y-3.5">
+                ${actionArea}
+                <div class="flex items-center justify-between pt-1 text-[10px] tracking-[0.14em] uppercase text-ink-600 dark:text-ink-400">
+                  <div class="truncate">Needed by <strong class="text-ink-950 dark:text-bone-50">${escapeHtml(req.sharedByName || 'Member')}</strong></div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    <span>${isFulfilled ? 'Completed' : countdown.text}</span>
+                    ${isOwner ? `
+                      <button onclick="handleDeleteRequest('${safeId}')" class="font-semibold transition-colors ${
+                        isConfirmingDelete
+                          ? 'px-2 py-0.5 bg-rose-700 text-white'
+                          : 'text-ink-600 dark:text-ink-400 hover:text-rose-700 dark:hover:text-rose-400 underline underline-offset-4'
+                      }">
+                        ${isConfirmingDelete ? 'Confirm?' : 'Delete'}
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              </div>
+            </article>
           `;
         })
         .join('');
@@ -2583,6 +2992,7 @@ Text provided: ${rawText || '(See attached image)'}`;
 
     function renderAllViews() {
       renderExploreFeed();
+      renderRequestsView();
       renderMyActivity();
       renderLeaderboard();
     }
@@ -2592,7 +3002,7 @@ Text provided: ${rawText || '(See attached image)'}`;
     // ==========================================
     function switchTab(tabName) {
       activeTab = tabName;
-      ['explore', 'activity', 'leaderboard'].forEach((t) => {
+      ['explore', 'requests', 'activity', 'leaderboard'].forEach((t) => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
       });
 
@@ -2616,22 +3026,63 @@ Text provided: ${rawText || '(See attached image)'}`;
       applyTheme(next);
     }
 
-    function openSubmitModal() {
-      requireAuth('Sign in or create a free account to share a voucher and permanently earn +2 Karma.', () => {
+    function updateFulfillBannerUI(req = null) {
+      const banner = document.getElementById('fulfillBanner');
+      const textEl = document.getElementById('fulfillBannerText');
+      const submitBtn = document.getElementById('submitCouponBtn');
+      if (req) {
+        activeFulfillRequestId = req.id;
+        textEl.textContent = `${req.brand} requested by ${req.sharedByName || 'Member'}`;
+        banner.classList.remove('hidden');
+        submitBtn.textContent = 'Publish & Fulfill (+3 Karma)';
+      } else {
+        activeFulfillRequestId = null;
+        banner.classList.add('hidden');
+        submitBtn.textContent = 'Publish (+2 Karma)';
+      }
+    }
+
+    function openSubmitModal(fulfillReq = null) {
+      const targetReq = fulfillReq && typeof fulfillReq === 'object' && fulfillReq.id ? fulfillReq : null;
+      const reason = targetReq
+        ? `Sign in or create a free account to fulfill this ${targetReq.brand} request and earn +3 Bounty Karma.`
+        : 'Sign in or create a free account to share a voucher and permanently earn +2 Karma.';
+
+      requireAuth(reason, () => {
         document.getElementById('couponForm').reset();
         document.getElementById('aiPasteInput').value = '';
         document.getElementById('aiImageInput').value = '';
-        document.getElementById('aiImageLabel').textContent = 'Upload screenshot';
+        document.getElementById('aiImageLabel').textContent = 'Upload screenshot (auto-scans)';
         document.getElementById('aiStatusMsg').classList.add('hidden');
         aiImageBase64 = null;
         aiImageMimeType = null;
         setDefaultExpiryInput();
+        updateFulfillBannerUI(targetReq);
+
+        if (targetReq) {
+          document.getElementById('formBrand').value = targetReq.brand || '';
+          if (targetReq.category) document.getElementById('formCategory').value = targetReq.category;
+          if (targetReq.region) document.getElementById('formRegion').value = targetReq.region;
+        }
+
         document.getElementById('submitModal').classList.remove('hidden');
       });
     }
 
     function closeSubmitModal() {
+      activeFulfillRequestId = null;
       document.getElementById('submitModal').classList.add('hidden');
+    }
+
+    function openRequestModal() {
+      requireAuth('Sign in or create a free account to post a voucher request on the Demand Board.', () => {
+        document.getElementById('requestForm').reset();
+        document.getElementById('requestModal').classList.remove('hidden');
+      });
+    }
+
+    function closeRequestModal() {
+      document.getElementById('requestModal').classList.add('hidden');
     }
 
     function openProfileModal() {
@@ -2698,10 +3149,32 @@ Text provided: ${rawText || '(See attached image)'}`;
     });
 
     // Hero & Etiquette Drawer Listeners
-    document.getElementById('heroShareBtn').addEventListener('click', openSubmitModal);
-    document.getElementById('openSubmitModalBtn').addEventListener('click', openSubmitModal);
-    document.getElementById('emptyShareBtn').addEventListener('click', openSubmitModal);
+    document.getElementById('heroShareBtn').addEventListener('click', () => openSubmitModal(null));
+    document.getElementById('heroRequestBtn').addEventListener('click', openRequestModal);
+    document.getElementById('openSubmitModalBtn').addEventListener('click', () => openSubmitModal(null));
+    document.getElementById('emptyShareBtn').addEventListener('click', () => openSubmitModal(null));
     document.getElementById('emptyResetBtn').addEventListener('click', resetFilters);
+
+    // Requests Board Listeners
+    document.getElementById('openRequestModalBtn').addEventListener('click', openRequestModal);
+    document.getElementById('emptyRequestBtn').addEventListener('click', openRequestModal);
+    document.getElementById('closeRequestModalBtn').addEventListener('click', closeRequestModal);
+    document.getElementById('cancelRequestBtn').addEventListener('click', closeRequestModal);
+    document.getElementById('requestModal').addEventListener('click', (e) => {
+      if (e.target.id === 'requestModal') closeRequestModal();
+    });
+    document.getElementById('clearFulfillBtn').addEventListener('click', () => updateFulfillBannerUI(null));
+    document.getElementById('reqFilterOpen').addEventListener('click', () => {
+      requestStatusFilter = 'open';
+      updateRequestFilterUI();
+      renderRequestsView();
+    });
+    document.getElementById('reqFilterFulfilled').addEventListener('click', () => {
+      requestStatusFilter = 'fulfilled';
+      updateRequestFilterUI();
+      renderRequestsView();
+    });
+    document.getElementById('reqCategoryFilter').addEventListener('change', renderRequestsView);
 
     document.getElementById('toggleEtiquetteBtn').addEventListener('click', () => {
       const drawer = document.getElementById('etiquetteDrawer');
@@ -2749,18 +3222,19 @@ Text provided: ${rawText || '(See attached image)'}`;
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         closeSubmitModal();
+        closeRequestModal();
         closeProfileModal();
         closeAuthModal(true);
       }
     });
 
-    // AI Image Upload & Extract Listeners
+    // AI Image Upload (Auto-Triggers OCR Immediately) & Manual Extract Listener
     document.getElementById('aiImageInput').addEventListener('change', (e) => {
       const file = e.target.files?.[0];
       if (!file) {
         aiImageBase64 = null;
         aiImageMimeType = null;
-        document.getElementById('aiImageLabel').textContent = 'Upload screenshot';
+        document.getElementById('aiImageLabel').textContent = 'Upload screenshot (auto-scans)';
         return;
       }
       document.getElementById('aiImageLabel').textContent = file.name;
@@ -2769,11 +3243,69 @@ Text provided: ${rawText || '(See attached image)'}`;
       reader.onload = () => {
         const result = String(reader.result || '');
         aiImageBase64 = result.includes(',') ? result.split(',')[1] : result;
+        handleAIExtract();
       };
       reader.readAsDataURL(file);
     });
 
     document.getElementById('aiExtractBtn').addEventListener('click', handleAIExtract);
+
+    // Submit Request Form Handler
+    document.getElementById('requestForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!currentUser || !currentUserProfile) return;
+
+      const brand = document.getElementById('reqBrand').value.trim();
+      const category = document.getElementById('reqCategory').value;
+      const region = document.getElementById('reqRegion').value;
+      const details = document.getElementById('reqDetails').value.trim();
+      if (!brand || !details) return;
+
+      const submitBtn = document.getElementById('submitRequestBtn');
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Posting...';
+
+      const newRequest = {
+        recordType: 'request',
+        brand,
+        category,
+        region,
+        details,
+        status: 'open',
+        sharedBy: currentUser.uid,
+        sharedByName: currentUserProfile.displayName || 'Member',
+        fulfilledCouponId: null,
+        fulfilledBy: null,
+        fulfilledByName: null,
+        fulfilledAt: null,
+        createdAt: Date.now(),
+        expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000
+      };
+
+      try {
+        if (isLocalMode) {
+          newRequest.id = 'req_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+          allRequests.unshift(newRequest);
+          saveLocalState();
+          renderRequestsView();
+        } else {
+          const couponsCol = collection(db, 'artifacts', appId, 'public', 'data', 'coupons');
+          await addDoc(couponsCol, newRequest);
+        }
+
+        closeRequestModal();
+        requestStatusFilter = 'open';
+        updateRequestFilterUI();
+        switchTab('requests');
+        showToast('Request posted! Patrons can now fulfill it for +3 Bounty Karma.', 'success');
+      } catch (err) {
+        console.error('Submit request error:', err);
+        showToast('Could not post request. Please try again.', 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Post Request';
+      }
+    });
 
     // Submit Coupon Form Handler
     document.getElementById('couponForm').addEventListener('submit', async (e) => {
@@ -2795,11 +3327,14 @@ Text provided: ${rawText || '(See attached image)'}`;
         return;
       }
 
+      const fulfillReqId = activeFulfillRequestId;
+      const karmaReward = fulfillReqId ? 3 : 2;
       const submitBtn = document.getElementById('submitCouponBtn');
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Publishing...';
+      submitBtn.textContent = fulfillReqId ? 'Fulfilling...' : 'Publishing...';
 
       const newCoupon = {
+        recordType: 'coupon',
         brand,
         code,
         title,
@@ -2808,6 +3343,7 @@ Text provided: ${rawText || '(See attached image)'}`;
         codeType,
         expiresAt,
         terms,
+        fulfilledRequestId: fulfillReqId || null,
         sharedBy: currentUser.uid,
         sharedByName: currentUserProfile.displayName || 'Anonymous',
         claimedBy: null,
@@ -2824,7 +3360,17 @@ Text provided: ${rawText || '(See attached image)'}`;
         if (isLocalMode) {
           newCoupon.id = 'cp_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
           allCoupons.unshift(newCoupon);
-          currentUserProfile.karma = (currentUserProfile.karma || 0) + 2;
+          if (fulfillReqId) {
+            const reqObj = allRequests.find((r) => r.id === fulfillReqId);
+            if (reqObj) {
+              reqObj.status = 'fulfilled';
+              reqObj.fulfilledCouponId = newCoupon.id;
+              reqObj.fulfilledBy = currentUser.uid;
+              reqObj.fulfilledByName = currentUserProfile.displayName || 'Member';
+              reqObj.fulfilledAt = Date.now();
+            }
+          }
+          currentUserProfile.karma = (currentUserProfile.karma || 0) + karmaReward;
           currentUserProfile.sharedCount = (currentUserProfile.sharedCount || 0) + 1;
           saveLocalState();
           updateHeaderUserUI();
@@ -2832,22 +3378,37 @@ Text provided: ${rawText || '(See attached image)'}`;
         } else {
           const couponsCol = collection(db, 'artifacts', appId, 'public', 'data', 'coupons');
           const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUser.uid);
-          await addDoc(couponsCol, newCoupon);
+          const createdDoc = await addDoc(couponsCol, newCoupon);
+          if (fulfillReqId) {
+            const reqRef = doc(db, 'artifacts', appId, 'public', 'data', 'coupons', fulfillReqId);
+            await updateDoc(reqRef, {
+              status: 'fulfilled',
+              fulfilledCouponId: createdDoc.id,
+              fulfilledBy: currentUser.uid,
+              fulfilledByName: currentUserProfile.displayName || 'Member',
+              fulfilledAt: Date.now()
+            }).catch(() => {});
+          }
           await updateDoc(userRef, {
-            karma: increment(2),
+            karma: increment(karmaReward),
             sharedCount: increment(1)
           });
         }
 
         closeSubmitModal();
         switchTab('explore');
-        showToast('Code published to the vault (+2 Karma).', 'success');
+        showToast(
+          fulfillReqId
+            ? 'Request fulfilled & published to the Vault (+3 Bounty Karma)!'
+            : 'Code published to the vault (+2 Karma).',
+          'success'
+        );
       } catch (err) {
         console.error('Submit coupon error:', err);
         showToast('Could not publish code. Please try again.', 'error');
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Publish (+2 Karma)';
+        submitBtn.textContent = activeFulfillRequestId ? 'Publish & Fulfill (+3 Karma)' : 'Publish (+2 Karma)';
       }
     });
 
@@ -2882,6 +3443,8 @@ Text provided: ${rawText || '(See attached image)'}`;
     setInterval(() => {
       if (allCoupons.length > 0 && activeTab === 'explore') {
         renderExploreFeed();
+      } else if (allRequests.length > 0 && activeTab === 'requests') {
+        renderRequestsView();
       }
     }, 60000);
 
@@ -2891,8 +3454,9 @@ Text provided: ${rawText || '(See attached image)'}`;
     initTheme();
     loadSavedCoupons();
     updateSavedCounterUI();
+    updateSavedOnlyBtnUI();
     renderCategoryPills();
-    setDefaultExpiryInput();
+    updateRequestFilterUI();
     initFirebase();
   </script>
 </body>
