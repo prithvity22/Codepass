@@ -2096,13 +2096,19 @@
       const lowerAll = rawText.toLowerCase();
 
       const ignoredTokens = new Set([
-        'VALID', 'ONLY', 'HERE', 'ABOVE', 'BELOW', 'TODAY', 'APPLY', 'COPIED', 'DETAILS',
-        'EXPIRES', 'TERMS', 'OFFER', 'SPONSORED', 'REDEEM', 'VOLTE', 'INDIA', 'INDIAN',
-        'FLIGHTS', 'HOTELS', 'ORDERS', 'MINIMUM', 'MAXIMUM', 'SPEND', 'SHIPPING', 'USERS'
+        'VALID', 'ONLY', 'HERE', 'ABOVE', 'BELOW', 'TODAY', 'APPLY', 'APPLIED', 'COPY', 'COPIED',
+        'DETAILS', 'EXPIRES', 'EXPIRED', 'TERMS', 'OFFER', 'OFFERS', 'SPONSORED', 'REDEEM',
+        'VOLTE', 'INDIA', 'INDIAN', 'FLIGHTS', 'HOTELS', 'ORDERS', 'MINIMUM', 'MAXIMUM', 'SPEND',
+        'SHIPPING', 'USERS', 'REMOVED', 'APPLICABLE', 'AVAILABLE', 'COUPON', 'COUPONS', 'PROMO',
+        'VOUCHER', 'REWARD', 'REWARDS', 'SCRATCH', 'CARD', 'CODE', 'CODES', 'DISCOUNT', 'CASHBACK',
+        'FLAT', 'UPTO', 'FREE', 'SAVE', 'EXTRA', 'INSTANT', 'DEAL', 'DEALS', 'VIEW', 'SHOP',
+        'MORE', 'LESS', 'CART', 'TOTAL', 'CHECKOUT', 'PAYMENT', 'BANK', 'CREDIT', 'DEBIT',
+        'VISA', 'RUPAY', 'HOME', 'MENU', 'BACK', 'CLOSE', 'NEXT', 'DONE', 'LIMITED', 'SPECIAL',
+        'EXCLUSIVE', 'SELECT', 'REMOVE', 'BEST', 'MORE', 'YOUR', 'WITH', 'FROM', 'THIS', 'THAT'
       ]);
 
       let code = '';
-      const explicitCodeMatch = rawText.match(/(?:promo|coupon|voucher|offer|use)?\s*code\s*(?:is)?\s*[:\-]?\s*([A-Z0-9][A-Z0-9_-]{3,23})/i);
+      const explicitCodeMatch = rawText.match(/(?:promo|coupon|voucher|offer|use)\s*code\s*(?:is)?\s*[:\-]\s*([A-Z0-9][A-Z0-9_-]{3,23})/i);
       if (explicitCodeMatch) {
         const candidate = explicitCodeMatch[1].toUpperCase();
         if (!ignoredTokens.has(candidate) && /[A-Z]/.test(candidate)) {
@@ -2113,26 +2119,50 @@
       if (!code) {
         let bestCode = '';
         let bestScore = -1;
-        lines.forEach((line, idx) => {
-          if (/^\d{1,2}:\d{2}\b/.test(line)) return;
-          if (/expires?\s+on|technology company|http|www\.|@/i.test(line)) return;
+        let sawCouponListHeader = false;
 
-          const tokens = line.match(/\b[A-Z0-9][A-Z0-9_-]{4,23}\b/g) || [];
-          for (const tok of tokens) {
+        lines.forEach((line, idx) => {
+          if (/applicable\s+coupons?|available\s+coupons?|best\s+coupon|promo\s+codes?/i.test(line)) {
+            sawCouponListHeader = true;
+            return;
+          }
+          if (/not\s+applicable/i.test(line)) {
+            sawCouponListHeader = false;
+            return;
+          }
+          if (/^\d{1,2}:\d{2}\b/.test(line)) return;
+          if (/expires?\s+on|technology company|http|www\.|@|\.com\b|\.in\b/i.test(line)) return;
+
+          const hasApplyOrSaveContext = /\b(?:apply|applied|copy|copied|tap to apply|you save|save\s+[₹¥$€£])/i.test(line);
+          const tokens = line.match(/\b[A-Z0-9][A-Z0-9_-]{3,23}\b/g) || [];
+
+          for (let tIdx = 0; tIdx < tokens.length; tIdx++) {
+            const tok = tokens[tIdx];
             if (ignoredTokens.has(tok)) continue;
             if (/^\d+[KMG%]?$/i.test(tok)) continue;
-            if (/^(?:202\d|4G|5G|3G|LTE|VOLTE|AM|PM|INR|USD|EUR|GBP)$/i.test(tok)) continue;
+            if (/^(?:202\d|4G|5G|3G|LTE|VOLTE|AM|PM|INR|USD|EUR|GBP|OFF|T&C)$/i.test(tok)) continue;
             if (/^\d{1,2}[AP]M$/i.test(tok)) continue;
 
             const letters = (tok.match(/[A-Z]/g) || []).length;
             const digits = (tok.match(/\d/g) || []).length;
-            if (letters < 2 || digits < 1) continue;
+            if (letters < 2) continue;
 
-            let score = 10;
-            if (line.length <= 28) score += 20;
-            if (tok.length >= 6 && tok.length <= 20) score += 10;
-            if (digits >= 2 && letters >= 3) score += 10;
-            if (idx < 14) score += 5;
+            // Allow pure-letter ALL-CAPS promo codes (e.g., VIBEFIT, SWIGGYIT) when 4-18 chars
+            const isPureLetterCode = digits === 0 && /^[A-Z]{4,18}$/.test(tok);
+            const isAlphaNumCode = digits >= 1 && letters >= 2 && tok.length >= 5;
+            if (!isPureLetterCode && !isAlphaNumCode) continue;
+
+            let score = isAlphaNumCode ? 16 : 6;
+            if (line.trim() === tok) score += 28;
+            else if (line.length <= 28) score += 16;
+
+            if (hasApplyOrSaveContext && tIdx === 0) score += 36;
+            else if (hasApplyOrSaveContext) score += 18;
+
+            if (sawCouponListHeader) score += 16;
+            if (tok.length >= 5 && tok.length <= 20) score += 8;
+            if (digits >= 2 && letters >= 3) score += 12;
+            if (idx < 14) score += 4;
 
             if (score > bestScore) {
               bestScore = score;
@@ -2140,57 +2170,65 @@
             }
           }
         });
-        code = bestCode;
+        code = bestScore >= 20 ? bestCode : '';
       }
 
       const knownBrands = [
-        ['bombay shaving company', 'Bombay Shaving Company'],
-        ['bombay shaving', 'Bombay Shaving Company'],
-        ['makemytrip', 'MakeMyTrip'],
-        ['bookmyshow', 'BookMyShow'],
-        ['tata cliq', 'Tata CLiQ'],
-        ['urban company', 'Urban Company'],
-        ['ixigo', 'ixigo'],
-        ['zomato', 'Zomato'],
-        ['swiggy', 'Swiggy'],
-        ['amazon', 'Amazon'],
-        ['flipkart', 'Flipkart'],
-        ['myntra', 'Myntra'],
-        ['ajio', 'AJIO'],
-        ['nykaa', 'Nykaa'],
-        ['goibibo', 'Goibibo'],
-        ['cleartrip', 'Cleartrip'],
-        ['uber', 'Uber'],
-        ['ola', 'Ola'],
-        ['rapido', 'Rapido'],
-        ['blinkit', 'Blinkit'],
-        ['zepto', 'Zepto'],
-        ['dominos', "Domino's"],
-        ['lenskart', 'Lenskart'],
-        ['mamaearth', 'Mamaearth'],
-        ['minimalist', 'Minimalist'],
-        ['bewakoof', 'Bewakoof'],
-        ['snitch', 'Snitch'],
-        ['boat', 'boAt'],
-        ['noise', 'Noise'],
-        ['croma', 'Croma'],
-        ['spotify', 'Spotify'],
-        ['netflix', 'Netflix'],
-        ['youtube', 'YouTube'],
-        ['pvr', 'PVR INOX'],
-        ['inox', 'PVR INOX'],
-        ['puma', 'Puma'],
-        ['nike', 'Nike'],
-        ['adidas', 'Adidas'],
-        ['cred', 'CRED'],
-        ['airtel', 'Airtel'],
-        ['jio', 'Jio']
+        ['bombay shaving company', 'Bombay Shaving Company', 'Shopping', 'India'],
+        ['bombay shaving', 'Bombay Shaving Company', 'Shopping', 'India'],
+        ['makemytrip', 'MakeMyTrip', 'Travel', 'India'],
+        ['bookmyshow', 'BookMyShow', 'Entertainment', 'India'],
+        ['tata cliq', 'Tata CLiQ', 'Shopping', 'India'],
+        ['urban company', 'Urban Company', 'Other', 'India'],
+        ['ajiogram', 'AJIO', 'Shopping', 'India'],
+        ['ajio', 'AJIO', 'Shopping', 'India'],
+        ['ixigo', 'ixigo', 'Travel', 'India'],
+        ['zomato', 'Zomato', 'Food & Dining', 'India'],
+        ['swiggy', 'Swiggy', 'Food & Dining', 'India'],
+        ['amazon', 'Amazon', 'Shopping', ''],
+        ['flipkart', 'Flipkart', 'Shopping', 'India'],
+        ['myntra', 'Myntra', 'Shopping', 'India'],
+        ['nykaa', 'Nykaa', 'Shopping', 'India'],
+        ['meesho', 'Meesho', 'Shopping', 'India'],
+        ['goibibo', 'Goibibo', 'Travel', 'India'],
+        ['cleartrip', 'Cleartrip', 'Travel', 'India'],
+        ['uber', 'Uber', 'Travel', ''],
+        ['rapido', 'Rapido', 'Travel', 'India'],
+        ['blinkit', 'Blinkit', 'Food & Dining', 'India'],
+        ['zepto', 'Zepto', 'Food & Dining', 'India'],
+        ['bigbasket', 'BigBasket', 'Food & Dining', 'India'],
+        ['jiomart', 'JioMart', 'Shopping', 'India'],
+        ['dominos', "Domino's", 'Food & Dining', 'India'],
+        ['lenskart', 'Lenskart', 'Shopping', 'India'],
+        ['mamaearth', 'Mamaearth', 'Shopping', 'India'],
+        ['minimalist', 'Minimalist', 'Shopping', 'India'],
+        ['bewakoof', 'Bewakoof', 'Shopping', 'India'],
+        ['snitch', 'Snitch', 'Shopping', 'India'],
+        ['firstcry', 'FirstCry', 'Shopping', 'India'],
+        ['boat', 'boAt', 'Shopping', 'India'],
+        ['noise', 'Noise', 'Shopping', 'India'],
+        ['croma', 'Croma', 'Shopping', 'India'],
+        ['spotify', 'Spotify', 'Entertainment', ''],
+        ['netflix', 'Netflix', 'Entertainment', ''],
+        ['youtube', 'YouTube', 'Entertainment', ''],
+        ['pvr', 'PVR INOX', 'Entertainment', 'India'],
+        ['inox', 'PVR INOX', 'Entertainment', 'India'],
+        ['puma', 'Puma', 'Shopping', ''],
+        ['nike', 'Nike', 'Shopping', ''],
+        ['adidas', 'Adidas', 'Shopping', ''],
+        ['cred', 'CRED', 'Shopping', 'India'],
+        ['airtel', 'Airtel', 'Tech & SaaS', 'India'],
+        ['jio', 'Jio', 'Tech & SaaS', 'India']
       ];
 
       let brand = '';
-      for (const [needle, label] of knownBrands) {
+      let brandCategory = '';
+      let brandRegion = '';
+      for (const [needle, label, cat, reg] of knownBrands) {
         if (lowerAll.includes(needle)) {
           brand = label;
+          brandCategory = cat;
+          brandRegion = reg;
           break;
         }
       }
@@ -2212,47 +2250,71 @@
         }
       }
 
-      let title = '';
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].replace(/^[•·*|\-]+\s*/, '').trim();
-        if (line.length < 4 || line.length > 90) continue;
-        if (/^(?:sponsored|details|redeem now|how to redeem|expires? on|valid|maximum|minimum|no minimum|\d{1,2}:\d{2}|1\/\d)/i.test(line)) continue;
-        if (code && line.toUpperCase() === code) continue;
-
-        if (/(?:%\s*off|\boff\b|₹|rs\.?|inr|\$|€|£|flat\s+|up\s?to\s+|products?\s*@|cashback|free\s+|save\s+|discount)/i.test(line)) {
-          title = line;
-          const nextLine = lines[i + 1] ? lines[i + 1].trim() : '';
-          if (/^(?:on|from)\s+[A-Za-z0-9&'. -]{2,40}$/i.test(nextLine) && (title.length + nextLine.length) < 75) {
-            title = `${title} ${nextLine}`;
-          }
-          break;
+      let category = brandCategory || 'Shopping';
+      if (!brandCategory) {
+        if (/\b(?:ixigo|flights?|hotels?|bus|buses|trains?|travel|airlines?|makemytrip|goibibo|cleartrip|uber|ola|rapido|cabs?|rides?)\b/i.test(lowerAll)) {
+          category = 'Travel';
+        } else if (/\b(?:zomato|swiggy|food|dining|restaurant|pizza|burger|cafe|dominos|blinkit|zepto|grocery|meals?)\b/i.test(lowerAll)) {
+          category = 'Food & Dining';
+        } else if (/\b(?:movies?|bookmyshow|pvr|inox|spotify|netflix|hotstar|prime video|concerts?|music|cinema)\b/i.test(lowerAll)) {
+          category = 'Entertainment';
+        } else if (/\b(?:saas|software|cloud|hosting|domain|vpn|notion|figma|subscription|pro plan|ai tool)\b/i.test(lowerAll)) {
+          category = 'Tech & SaaS';
         }
       }
 
-      let category = 'Shopping';
-      if (/(?:ixigo|flight|hotel|bus|train|travel|airline|makemytrip|goibibo|cleartrip|uber|ola|rapido|cab|ride)/i.test(lowerAll)) {
-        category = 'Travel';
-      } else if (/(?:zomato|swiggy|food|dining|restaurant|pizza|burger|cafe|dominos|blinkit|zepto|grocery|meal)/i.test(lowerAll)) {
-        category = 'Food & Dining';
-      } else if (/(?:movie|bookmyshow|pvr|inox|spotify|netflix|hotstar|prime video|concert|music|ott|cinema)/i.test(lowerAll)) {
-        category = 'Entertainment';
-      } else if (/(?:saas|software|cloud|hosting|domain|vpn|notion|figma|subscription|pro plan|ai tool)/i.test(lowerAll)) {
-        category = 'Tech & SaaS';
+      let region = brandRegion || 'Global';
+      if (!brandRegion) {
+        if (/(?:₹|\brs\.?\s*\d|\binr\b|\bindia\b|\bindian\b|\bupi\b|\bgpay\b|\bphonepe\b|\bpaytm\b|\.in\b)/i.test(lowerAll)) {
+          region = 'India';
+        } else if (/(?:\$\s*\d|\busd\b|\bus only\b)/i.test(lowerAll)) {
+          region = 'US';
+        } else if (/(?:£\s*\d|\bgbp\b|\buk only\b)/i.test(lowerAll)) {
+          region = 'UK';
+        } else if (/(?:€\s*\d|\beur\b|\beu only\b)/i.test(lowerAll)) {
+          region = 'EU';
+        }
       }
 
-      let region = 'Global';
-      if (/(?:₹|rs\.?\s*\d|inr\b|india|indian|upi|gpay|phonepe|paytm|ixigo|zomato|swiggy|flipkart|myntra|bombay)/i.test(lowerAll)) {
-        region = 'India';
-      } else if (/(?:\$\s*\d|\busd\b|\bus only\b)/i.test(lowerAll)) {
-        region = 'US';
-      } else if (/(?:£\s*\d|\bgbp\b|\buk only\b)/i.test(lowerAll)) {
-        region = 'UK';
-      } else if (/(?:€\s*\d|\beur\b|\beu only\b)/i.test(lowerAll)) {
-        region = 'EU';
+      // Normalize stray ¥ (common OCR misread of ₹ on Indian apps) when region is India
+      const normalizeCurrency = (str) => (region === 'India' ? str.replace(/¥(\s*\d)/g, '₹$1') : str);
+
+      let title = '';
+      let bestTitleScore = -1;
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].replace(/^[•·*|\-]+\s*/, '').trim();
+        if (line.length < 4 || line.length > 95) continue;
+        if (/^(?:sponsored|details|redeem now|how to redeem|expires? on|valid|maximum|minimum|no minimum|applicable coupons?|not applicable|apply coupon|view t&c|coupon removed|\d{1,2}:\d{2}|1\/\d)/i.test(line)) continue;
+        if (code && line.toUpperCase() === code) continue;
+
+        if (/(?:%\s*off|\boff\b|₹|¥|rs\.?|inr|\$|€|£|flat\s+|up\s?to\s+|products?\s*@|cashback|free\s+|save\s+|discount)/i.test(line)) {
+          let score = 10;
+          if (/\d+\s*%\s*off/i.test(line)) score += 30;
+          if (/\b(?:flat|get|extra|up\s?to|products?\s*@|cashback|free\s+delivery)\b/i.test(line)) score += 20;
+          if (/\boff\b/i.test(line)) score += 15;
+          // Penalize cart-specific savings lines like "VIBEFIT You save ₹219.69 Apply"
+          if (/\byou\s+save\b|\bapply\b/i.test(line)) score -= 22;
+
+          let candidate = line;
+          if (code && candidate.toUpperCase().startsWith(code + ' ')) {
+            candidate = candidate.slice(code.length).trim();
+          }
+          candidate = candidate.replace(/\s+\b(?:apply|applied|copy)\b$/i, '').trim();
+
+          const nextLine = lines[i + 1] ? lines[i + 1].trim() : '';
+          if (/^(?:on|from)\s+[A-Za-z0-9&'. -]{2,40}$/i.test(nextLine) && (candidate.length + nextLine.length) < 75) {
+            candidate = `${candidate} ${nextLine}`;
+          }
+
+          if (score > bestTitleScore && candidate.length >= 4) {
+            bestTitleScore = score;
+            title = normalizeCurrency(candidate);
+          }
+        }
       }
 
       const looksUniqueCode = Boolean(code && code.length >= 10 && /[A-Z]/.test(code) && /\d/.test(code));
-      const mentionsReusable = /valid for all users|reusable|multiple times/i.test(lowerAll);
+      const mentionsReusable = /valid for all users|reusable|multiple times|applicable coupons?/i.test(lowerAll);
       const codeType = (looksUniqueCode && !mentionsReusable) || /unique|scratch card|single[\s-]use/i.test(lowerAll)
         ? 'single-use'
         : 'reusable';
@@ -2261,12 +2323,18 @@
 
       const termMatches = [];
       for (const rawLine of lines) {
-        const clean = rawLine.replace(/^[•·*|\-]+\s*/, '').trim();
+        const clean = normalizeCurrency(rawLine.replace(/^[•·*|\-]+\s*/, '').trim());
         if (clean.length < 6 || clean.length > 95) continue;
         if (/^expires?\s+on|technology company|contact:|@.*\.com/i.test(clean)) continue;
         if (/(?:minimum|no minimum|maximum|free shipping|valid for|one-time|new user|app only|orders above|first order|per user|min\s+(?:spend|order|cart))/i.test(clean)) {
           termMatches.push(clean.replace(/\.$/, ''));
           if (termMatches.length >= 3) break;
+        }
+      }
+      if (termMatches.length === 0 && title) {
+        const condMatch = title.match(/\b((?:up\s?to|max(?:imum)?)\s+[^\s,]+\s+(?:above|on orders above|min(?:imum)?)\s+[^\s,]+|(?:above|over)\s+[₹$€£]?\d[\d,]*)/i);
+        if (condMatch) {
+          termMatches.push(condMatch[1].trim());
         }
       }
       const terms = termMatches.join(', ');
