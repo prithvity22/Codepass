@@ -273,7 +273,7 @@
           <div class="space-y-1.5">
             <div class="text-[10px] font-semibold tracking-[0.24em] uppercase text-ink-600 dark:text-ink-400">01 / Contribute</div>
             <div class="text-sm font-semibold text-ink-950 dark:text-bone-50">Share unused codes before expiry</div>
-            <p class="text-xs text-ink-600 dark:text-ink-400 leading-relaxed">Paste raw SMS/email text or upload a scratch-card screenshot—Gemini AI extracts every field automatically and awards <strong>+2 Karma</strong>.</p>
+            <p class="text-xs text-ink-600 dark:text-ink-400 leading-relaxed">Paste raw SMS/email text or upload a scratch-card screenshot—built-in OCR extracts every field automatically and awards <strong>+2 Karma</strong>.</p>
           </div>
           <div class="space-y-1.5">
             <div class="text-[10px] font-semibold tracking-[0.24em] uppercase text-ink-600 dark:text-ink-400">02 / Claim</div>
@@ -283,7 +283,7 @@
           <div class="space-y-1.5">
             <div class="text-[10px] font-semibold tracking-[0.24em] uppercase text-ink-600 dark:text-ink-400">03 / Verify</div>
             <div class="text-sm font-semibold text-ink-950 dark:text-bone-50">Community-backed trust scores</div>
-            <p class="text-xs text-ink-600 dark:text-ink-400 leading-relaxed">Vote <strong>Worked</strong> (+1 Karma to the sharer) or <strong>Failed</strong>, or release a claimed code back to the vault if you don't end up using it.</p>
+            <p class="text-xs text-ink-600 dark:text-ink-400 leading-relaxed">Vote <strong>Worked</strong> (+1 Karma to the sharer) or <strong>Failed</strong> (codes with <strong>3+ Failed</strong> votes auto-hide from the vault), or release a claimed code back if you don't use it.</p>
           </div>
         </div>
       </div>
@@ -497,10 +497,10 @@
       <!-- Modal Scrollable Body -->
       <div class="p-6 overflow-y-auto space-y-6">
 
-        <!-- AI Smart Extract Box -->
+        <!-- Smart Extract Box (On-Device OCR + Optional Gemini AI) -->
         <div class="bg-bone-100 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-semibold tracking-[0.22em] uppercase text-ink-950 dark:text-bone-50">AI Smart Extract (Optional)</span>
+            <span class="text-[10px] font-semibold tracking-[0.22em] uppercase text-ink-950 dark:text-bone-50">Smart Auto-Fill (OCR + AI)</span>
             <span class="text-[10px] tracking-[0.14em] uppercase text-ink-600 dark:text-ink-400">SMS / Email / Screenshot</span>
           </div>
 
@@ -521,7 +521,7 @@
             </label>
 
             <button type="button" id="aiExtractBtn" class="px-5 py-2 bg-ink-950 dark:bg-bone-50 hover:bg-ink-800 dark:hover:bg-bone-200 disabled:opacity-50 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.2em] uppercase transition-colors">
-              <span id="aiExtractBtnText">Auto-Fill With AI</span>
+              <span id="aiExtractBtnText">Auto-Fill Details</span>
             </button>
           </div>
           <p id="aiStatusMsg" class="hidden text-xs font-medium"></p>
@@ -667,72 +667,175 @@
     };
 
     // ==========================================
-    // 1. CONFIG RESOLUTION & APPLICATION STATE
+    // 1. CONSTANTS & APPLICATION STATE
     // ==========================================
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'codepass-c2071';
-    let platformFirebaseConfig = null;
-    try {
-      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-        platformFirebaseConfig = typeof __firebase_config === 'string'
-          ? JSON.parse(__firebase_config)
-          : __firebase_config;
-      }
-    } catch (e) {
-      platformFirebaseConfig = null;
-    }
-
-    const hasUserFirebaseConfig = Boolean(
-      USER_CONFIG.firebase &&
-      USER_CONFIG.firebase.apiKey &&
-      USER_CONFIG.firebase.projectId
-    );
-    const activeFirebaseConfig = hasUserFirebaseConfig ? USER_CONFIG.firebase : platformFirebaseConfig;
-
-    const LOCAL_STORAGE_KEYS = {
-      CURRENT_UID: 'codepass_uid',
-      COUPONS: 'codepass_coupons',
-      USERS: 'codepass_users',
-      SAVED: 'codepass_saved_ids'
-    };
-
     const CATEGORIES = ['All', 'Food & Dining', 'Shopping', 'Travel', 'Tech & SaaS', 'Entertainment', 'Other'];
+    const AUTO_HIDE_FAILED_THRESHOLD = 3;
+    const LOCAL_STORAGE_KEY = 'codepass_local_state_v1';
+    const SAVED_STORAGE_KEY = 'codepass_saved_coupons_v1';
+    const THEME_STORAGE_KEY = 'codepass_theme_v1';
+
+    const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'codepass-live-v1';
 
     let app = null;
-    let db = null;
     let auth = null;
+    let db = null;
     let isLocalMode = false;
+
     let currentUser = null;
     let currentUserProfile = null;
     let allCoupons = [];
     let allUsers = [];
+
+    let activeTab = 'explore';
     let selectedCategory = 'All';
     let showSavedOnly = false;
     let savedCouponIds = new Set();
-    try {
-      savedCouponIds = new Set(JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.SAVED) || '[]'));
-    } catch (e) {}
-    let activeTab = 'explore';
     let pendingDeleteId = null;
+    let pendingDeleteTimer = null;
+
     let aiImageBase64 = null;
     let aiImageMimeType = null;
 
     // ==========================================
-    // 2. UI HELPERS (TOASTS, CLIPBOARD, TIME, THEME)
+    // 2. CORE UTILITIES, THEME & TOASTS
     // ==========================================
+    function escapeHtml(value) {
+      if (value === null || value === undefined) return '';
+      return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showStatusBanner(message) {
+      const banner = document.getElementById('statusBanner');
+      if (!banner) return;
+      banner.textContent = message;
+      banner.classList.remove('hidden');
+    }
+
+    function hideStatusBanner() {
+      const banner = document.getElementById('statusBanner');
+      if (banner) banner.classList.add('hidden');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const styles = {
+        success: 'bg-ink-950 dark:bg-bone-50 text-bone-50 dark:text-ink-950 border-ink-950 dark:border-bone-50',
+        error: 'bg-rose-900 text-rose-50 border-rose-700',
+        warning: 'bg-amber-900 text-amber-50 border-amber-700',
+        info: 'bg-bone-50 dark:bg-ink-900 text-ink-950 dark:text-bone-50 border-ink-950/25 dark:border-bone-50/25'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto px-4 py-3 border shadow-xl text-xs font-medium tracking-wide transition-all duration-300 opacity-0 translate-y-2 ${styles[type] || styles.info}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
     function applyTheme(theme) {
       const isDark = theme === 'dark';
       document.documentElement.classList.toggle('dark', isDark);
-      document.getElementById('themeIconSun').classList.toggle('hidden', !isDark);
-      document.getElementById('themeIconMoon').classList.toggle('hidden', isDark);
-      try { localStorage.setItem('codepass_theme_gazu', theme); } catch (e) {}
+      const moon = document.getElementById('themeIconMoon');
+      const sun = document.getElementById('themeIconSun');
+      if (moon && sun) {
+        moon.classList.toggle('hidden', isDark);
+        sun.classList.toggle('hidden', !isDark);
+      }
+      try {
+        localStorage.setItem(THEME_STORAGE_KEY, theme);
+      } catch (_) {}
     }
 
     function initTheme() {
-      let saved = 'light';
+      let savedTheme = 'light';
       try {
-        saved = localStorage.getItem('codepass_theme_gazu') || 'light';
-      } catch (e) {}
-      applyTheme(saved);
+        const stored = localStorage.getItem(THEME_STORAGE_KEY);
+        if (stored === 'dark' || stored === 'light') {
+          savedTheme = stored;
+        }
+      } catch (_) {}
+      applyTheme(savedTheme);
+    }
+
+    function formatLocalDateTimeInput(date) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function setDefaultExpiryInput() {
+      const el = document.getElementById('formExpiry');
+      if (!el) return;
+      const dt = new Date(Date.now() + 48 * 60 * 60 * 1000);
+      el.value = formatLocalDateTimeInput(dt);
+    }
+
+    function formatCountdown(expiresAt) {
+      const diff = Number(expiresAt) - Date.now();
+      if (!Number.isFinite(diff) || diff <= 0) {
+        return { expired: true, urgent: false, text: 'Expired' };
+      }
+      const totalMins = Math.floor(diff / 60000);
+      const totalHours = Math.floor(totalMins / 60);
+      const days = Math.floor(totalHours / 24);
+      const hours = totalHours % 24;
+      const mins = totalMins % 60;
+
+      if (totalHours < 1) {
+        return { expired: false, urgent: true, text: `${Math.max(1, mins)}m left` };
+      }
+      if (totalHours < 24) {
+        return { expired: false, urgent: true, text: `${totalHours}h ${mins}m left` };
+      }
+      return { expired: false, urgent: false, text: `${days}d ${hours}h left` };
+    }
+
+    function getSuccessRate(coupon) {
+      const worked = Number(coupon.workedVotes || 0);
+      const failed = Number(coupon.failedVotes || 0);
+      const total = worked + failed;
+      if (total === 0) return { pct: 100, label: 'Unrated' };
+      const pct = Math.round((worked / total) * 100);
+      return { pct, label: `${pct}% (${total})` };
+    }
+
+    function isAutoHiddenByFailures(coupon) {
+      return Number(coupon.failedVotes || 0) >= AUTO_HIDE_FAILED_THRESHOLD;
+    }
+
+    function loadSavedCoupons() {
+      try {
+        const raw = localStorage.getItem(SAVED_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            savedCouponIds = new Set(parsed);
+          }
+        }
+      } catch (_) {
+        savedCouponIds = new Set();
+      }
+    }
+
+    function persistSavedCoupons() {
+      try {
+        localStorage.setItem(SAVED_STORAGE_KEY, JSON.stringify([...savedCouponIds]));
+      } catch (_) {}
     }
 
     function updateSavedCounterUI() {
@@ -744,325 +847,309 @@
       const btn = document.getElementById('savedOnlyBtn');
       if (!btn) return;
       if (showSavedOnly) {
-        btn.classList.remove('bg-bone-50', 'dark:bg-ink-900', 'text-ink-950', 'dark:text-bone-50');
         btn.classList.add('bg-ink-950', 'dark:bg-bone-50', 'text-bone-50', 'dark:text-ink-950', 'border-ink-950', 'dark:border-bone-50');
+        btn.classList.remove('bg-bone-50', 'dark:bg-ink-900', 'text-ink-950', 'dark:text-bone-50');
       } else {
-        btn.classList.add('bg-bone-50', 'dark:bg-ink-900', 'text-ink-950', 'dark:text-bone-50');
         btn.classList.remove('bg-ink-950', 'dark:bg-bone-50', 'text-bone-50', 'dark:text-ink-950', 'border-ink-950', 'dark:border-bone-50');
+        btn.classList.add('bg-bone-50', 'dark:bg-ink-900', 'text-ink-950', 'dark:text-bone-50');
       }
     }
 
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const toast = document.createElement('div');
-      const styles = {
-        success: 'bg-ink-950 text-bone-50 border-ink-950 dark:bg-bone-50 dark:text-ink-950 dark:border-bone-50',
-        error: 'bg-rose-950 text-rose-50 border-rose-800',
-        warning: 'bg-ink-900 text-bone-100 border-ink-700',
-        info: 'bg-ink-950 text-bone-50 border-ink-800 dark:bg-bone-50 dark:text-ink-950'
-      };
-      toast.className = `pointer-events-auto px-4 py-3 border shadow-2xl text-xs tracking-wide font-medium flex items-center justify-between gap-3 transition-all duration-300 translate-y-2 opacity-0 ${styles[type] || styles.info}`;
-      toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
-      container.appendChild(toast);
+    function updateHeaderUserUI() {
+      const nameEl = document.getElementById('headerUserName');
+      const avatarEl = document.getElementById('headerAvatar');
+      const karmaEl = document.getElementById('headerKarma');
+      const activityIdEl = document.getElementById('activityUserId');
 
-      requestAnimationFrame(() => {
-        toast.classList.remove('translate-y-2', 'opacity-0');
-      });
-
-      setTimeout(() => {
-        toast.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => toast.remove(), 300);
-      }, 3200);
+      const displayName = currentUserProfile?.displayName || 'Patron';
+      if (nameEl) nameEl.textContent = displayName;
+      if (avatarEl) avatarEl.textContent = displayName.charAt(0).toUpperCase();
+      if (karmaEl) karmaEl.textContent = currentUserProfile?.karma ?? 0;
+      if (activityIdEl) {
+        activityIdEl.textContent = currentUser ? currentUser.uid.slice(0, 10).toUpperCase() : '--';
+      }
     }
 
-    function escapeHtml(str) {
-      if (str === null || str === undefined) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    function copyToClipboard(text) {
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.left = '-9999px';
-      document.body.appendChild(textarea);
-      textarea.select();
+    // ==========================================
+    // 3. FIREBASE & LOCAL MODE INITIALIZATION
+    // ==========================================
+    function saveLocalState() {
       try {
-        document.execCommand('copy');
-        showToast(`Copied "${text}" to clipboard.`, 'success');
+        localStorage.setItem(
+          LOCAL_STORAGE_KEY,
+          JSON.stringify({
+            coupons: allCoupons,
+            users: allUsers,
+            currentUserId: currentUser?.uid || null
+          })
+        );
       } catch (err) {
-        showToast('Could not copy automatically. Please copy manually.', 'warning');
+        console.warn('Could not persist local state:', err);
       }
-      document.body.removeChild(textarea);
     }
 
-    function formatCountdown(expiresAt) {
-      const diff = expiresAt - Date.now();
-      if (diff <= 0) return { text: 'Expired', urgent: true, expired: true };
-
-      const hours = Math.floor(diff / (1000 * 60 * 60));
-      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      const days = Math.floor(hours / 24);
-
-      if (days >= 1) {
-        const remHours = hours % 24;
-        return { text: `${days}d ${remHours}h left`, urgent: false, expired: false };
-      }
-      if (hours >= 1) {
-        return { text: `${hours}h ${minutes}m left`, urgent: true, expired: false };
-      }
-      return { text: `${Math.max(1, minutes)}m left`, urgent: true, expired: false };
-    }
-
-    function getSuccessRate(coupon) {
-      const worked = coupon.workedVotes || 0;
-      const failed = coupon.failedVotes || 0;
-      const total = worked + failed;
-      if (total === 0) return { pct: 100, label: 'New', total: 0 };
-      const pct = Math.round((worked / total) * 100);
-      return { pct, label: `${pct}% worked (${total})`, total };
-    }
-
-    function formatLocalDateTimeInput(dt) {
-      const pad = (n) => String(n).padStart(2, '0');
-      return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}T${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
-    }
-
-    function setDefaultExpiryInput() {
-      const dt = new Date(Date.now() + 48 * 60 * 60 * 1000);
-      document.getElementById('formExpiry').value = formatLocalDateTimeInput(dt);
-    }
-
-    // ==========================================
-    // 3. INITIALIZATION (FIRESTORE OR LOCAL MODE)
-    // ==========================================
-    function initLocalMode() {
+    function initLocalMode(statusMsg = '') {
       isLocalMode = true;
-      document.getElementById('localModeBanner').classList.remove('hidden');
-      document.getElementById('exploreLoading').classList.add('hidden');
-
-      let uid = localStorage.getItem(LOCAL_STORAGE_KEYS.CURRENT_UID);
-      if (!uid) {
-        uid = 'local_' + Math.random().toString(36).slice(2, 10);
-        localStorage.setItem(LOCAL_STORAGE_KEYS.CURRENT_UID, uid);
+      document.getElementById('localModeBanner')?.classList.remove('hidden');
+      if (statusMsg) {
+        showStatusBanner(statusMsg);
       }
+
+      let stored = null;
+      try {
+        stored = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEY) || 'null');
+      } catch (_) {}
+
+      const uid = stored?.currentUserId || ('local_' + Math.random().toString(36).slice(2, 10));
       currentUser = { uid };
 
-      try {
-        allCoupons = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.COUPONS) || '[]');
-        allUsers = JSON.parse(localStorage.getItem(LOCAL_STORAGE_KEYS.USERS) || '[]');
-      } catch (e) {
-        allCoupons = [];
-        allUsers = [];
-      }
+      allCoupons = Array.isArray(stored?.coupons) ? stored.coupons : [];
+      allUsers = Array.isArray(stored?.users) ? stored.users : [];
 
       let me = allUsers.find((u) => u.uid === uid);
       if (!me) {
-        const randomTag = Math.floor(1000 + Math.random() * 9000);
         me = {
           uid,
-          displayName: `Saver_${randomTag}`,
+          displayName: `Patron_${uid.slice(-4).toUpperCase()}`,
           karma: 3,
           sharedCount: 0,
-          claimedCount: 0,
           workedReceived: 0,
           createdAt: Date.now()
         };
         allUsers.push(me);
-        saveLocalState();
       }
       currentUserProfile = me;
+      saveLocalState();
+
+      document.getElementById('exploreLoading')?.classList.add('hidden');
       updateHeaderUserUI();
       renderAllViews();
     }
 
-    function saveLocalState() {
-      if (!isLocalMode) return;
-      localStorage.setItem(LOCAL_STORAGE_KEYS.COUPONS, JSON.stringify(allCoupons));
-      localStorage.setItem(LOCAL_STORAGE_KEYS.USERS, JSON.stringify(allUsers));
-    }
-
-    async function initFirebase() {
-      if (!activeFirebaseConfig) {
-        initLocalMode();
-        return;
+    function resolveFirebaseConfig() {
+      if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+        try {
+          const parsed = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+          if (parsed && parsed.apiKey && parsed.projectId) return parsed;
+        } catch (_) {}
       }
-
-      try {
-        app = initializeApp(activeFirebaseConfig);
-        db = getFirestore(app);
-        auth = getAuth(app);
-
-        if (!hasUserFirebaseConfig && typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
-        } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
-        }
-
-        await ensureUserProfile(currentUser.uid);
-        subscribeToData();
-      } catch (err) {
-        const banner = document.getElementById('statusBanner');
-        if (err?.code === 'auth/configuration-not-found' || err?.code === 'auth/operation-not-allowed') {
-          console.warn('Firebase Auth setup pending:', err.code);
-          banner.textContent = 'Firebase Setup Needed: In Firebase Console, go to Security → Authentication → Get started → enable Anonymous sign-in. Running in Local Mode for now.';
-        } else {
-          console.error('Firebase init error:', err);
-          banner.textContent = `Connection issue: ${err.message}. Falling back to Local Mode.`;
-        }
-        banner.classList.remove('hidden');
-        initLocalMode();
+      if (USER_CONFIG.firebase && USER_CONFIG.firebase.apiKey && USER_CONFIG.firebase.projectId) {
+        return USER_CONFIG.firebase;
       }
+      return null;
     }
 
     async function ensureUserProfile(uid) {
-      if (!currentUser) return;
       const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', uid);
       const snap = await getDoc(userRef);
-      if (!snap.exists()) {
-        const randomTag = Math.floor(1000 + Math.random() * 9000);
+      if (snap.exists()) {
+        currentUserProfile = { uid, ...snap.data() };
+      } else {
         const newProfile = {
           uid,
-          displayName: `Saver_${randomTag}`,
+          displayName: `Patron_${uid.slice(0, 5).toUpperCase()}`,
           karma: 3,
           sharedCount: 0,
-          claimedCount: 0,
           workedReceived: 0,
           createdAt: Date.now()
         };
         await setDoc(userRef, newProfile);
         currentUserProfile = newProfile;
-      } else {
-        currentUserProfile = snap.data();
       }
       updateHeaderUserUI();
     }
 
-    function updateHeaderUserUI() {
-      if (!currentUserProfile) return;
-      document.getElementById('headerKarma').textContent = currentUserProfile.karma ?? 0;
-      document.getElementById('headerUserName').textContent = currentUserProfile.displayName || 'Anonymous';
-      document.getElementById('headerAvatar').textContent = (currentUserProfile.displayName || 'U').charAt(0).toUpperCase();
-      document.getElementById('activityUserId').textContent = currentUserProfile.uid || '';
-    }
-
-    function subscribeToData() {
-      if (!currentUser) return;
-
+    function setupRealtimeListeners() {
       const couponsCol = collection(db, 'artifacts', appId, 'public', 'data', 'coupons');
+      const usersCol = collection(db, 'artifacts', appId, 'public', 'data', 'users');
+
       onSnapshot(
         couponsCol,
         (snapshot) => {
           allCoupons = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-          document.getElementById('exploreLoading').classList.add('hidden');
+          document.getElementById('exploreLoading')?.classList.add('hidden');
+          hideStatusBanner();
           renderAllViews();
         },
         (err) => {
-          console.error('Coupons snapshot error:', err);
-          showToast('Error syncing live coupons.', 'error');
+          console.error('Firestore coupons listener error:', err);
+          if (err?.code === 'permission-denied') {
+            initLocalMode('Firestore Rules Needed: In Firebase Console → Firestore → Rules, publish the CodePass security rules. Running in Local Mode for now.');
+          } else {
+            showStatusBanner('Could not sync live vouchers. Check your internet connection or Firebase settings.');
+          }
         }
       );
 
-      const usersCol = collection(db, 'artifacts', appId, 'public', 'data', 'users');
       onSnapshot(
         usersCol,
         (snapshot) => {
-          allUsers = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
-          const me = allUsers.find((u) => u.uid === currentUser.uid);
-          if (me) {
-            currentUserProfile = me;
-            updateHeaderUserUI();
+          allUsers = snapshot.docs.map((d) => ({ uid: d.id, ...d.data() }));
+          if (currentUser) {
+            const updatedMe = allUsers.find((u) => u.uid === currentUser.uid);
+            if (updatedMe) {
+              currentUserProfile = updatedMe;
+              updateHeaderUserUI();
+            }
           }
           renderLeaderboard();
         },
         (err) => {
-          console.error('Users snapshot error:', err);
+          console.error('Firestore users listener error:', err);
         }
       );
     }
 
+    async function initFirebase() {
+      const config = resolveFirebaseConfig();
+      if (!config) {
+        initLocalMode();
+        return;
+      }
+
+      try {
+        app = initializeApp(config);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        let cred;
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          cred = await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          cred = await signInAnonymously(auth);
+        }
+
+        currentUser = cred.user;
+        await ensureUserProfile(currentUser.uid);
+        setupRealtimeListeners();
+      } catch (err) {
+        console.error('Firebase init error:', err);
+        const code = err?.code || '';
+        if (code === 'auth/configuration-not-found' || code === 'auth/operation-not-allowed') {
+          initLocalMode('Firebase Setup Needed: In Firebase Console, go to Security → Authentication → Get started → enable Anonymous sign-in. Running in Local Mode for now.');
+        } else if (code === 'permission-denied') {
+          initLocalMode('Firestore Rules Needed: Publish the CodePass security rules in Firebase Console → Firestore → Rules. Running in Local Mode for now.');
+        } else {
+          initLocalMode(`Could not connect to Firebase (${code || 'network error'}). Running in Local Mode for now.`);
+        }
+      }
+    }
+
     // ==========================================
-    // 4. CORE ACTIONS (CLAIM, RELEASE, VOTE, DELETE)
+    // 4. INTERACTIVE COUPON ACTIONS (GLOBAL HANDLERS)
     // ==========================================
+    window.handleCopyCode = async function (couponIdOrCode) {
+      const found = allCoupons.find((c) => c.id === couponIdOrCode);
+      const codeToCopy = found ? found.code : couponIdOrCode;
+      if (!codeToCopy) return;
+
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(codeToCopy);
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = codeToCopy;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+        }
+        showToast(`Copied "${codeToCopy}" to clipboard.`, 'success');
+      } catch (err) {
+        console.error('Copy failed:', err);
+        showToast('Could not copy automatically—select and copy the code manually.', 'warning');
+      }
+    };
+
+    window.handleToggleSave = function (couponId) {
+      if (savedCouponIds.has(couponId)) {
+        savedCouponIds.delete(couponId);
+        showToast('Removed from saved vouchers.', 'info');
+      } else {
+        savedCouponIds.add(couponId);
+        showToast('Saved voucher for later.', 'success');
+      }
+      persistSavedCoupons();
+      updateSavedCounterUI();
+      renderAllViews();
+    };
+
     window.handleClaimCoupon = async function (couponId) {
-      if (!currentUser || !currentUserProfile) return;
+      if (!currentUser || !currentUserProfile) {
+        showToast('Still connecting—please try again in a moment.', 'warning');
+        return;
+      }
+
       const coupon = allCoupons.find((c) => c.id === couponId);
       if (!coupon) return;
 
-      if (coupon.claimedBy && coupon.claimedBy !== currentUser.uid) {
-        showToast('This code was just claimed by someone else.', 'warning');
+      if (coupon.claimedBy) {
+        showToast('This voucher has already been claimed.', 'warning');
         return;
       }
 
       if ((currentUserProfile.karma || 0) < 1) {
-        showToast('You need at least 1 Karma to claim a single-use code. Share a code to earn +2 Karma.', 'warning');
-        return;
-      }
-
-      if (isLocalMode) {
-        coupon.claimedBy = currentUser.uid;
-        coupon.claimedAt = Date.now();
-        currentUserProfile.karma = (currentUserProfile.karma || 0) - 1;
-        currentUserProfile.claimedCount = (currentUserProfile.claimedCount || 0) + 1;
-        saveLocalState();
-        updateHeaderUserUI();
-        renderAllViews();
-        showToast('Code claimed (-1 Karma). Copy it before it expires.', 'success');
+        showToast('You need at least 1 Karma to claim a single-use code. Share an unused code to earn +2 Karma!', 'warning');
         return;
       }
 
       try {
-        const couponRef = doc(db, 'artifacts', appId, 'public', 'data', 'coupons', couponId);
-        const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUser.uid);
-
-        await updateDoc(couponRef, {
-          claimedBy: currentUser.uid,
-          claimedAt: Date.now()
-        });
-
-        await updateDoc(userRef, {
-          karma: increment(-1),
-          claimedCount: increment(1)
-        });
-
-        showToast('Code claimed (-1 Karma). Copy it before it expires.', 'success');
+        if (isLocalMode) {
+          coupon.claimedBy = currentUser.uid;
+          coupon.claimedAt = Date.now();
+          currentUserProfile.karma = Math.max(0, (currentUserProfile.karma || 0) - 1);
+          saveLocalState();
+          updateHeaderUserUI();
+          renderAllViews();
+        } else {
+          const couponRef = doc(db, 'artifacts', appId, 'public', 'data', 'coupons', couponId);
+          const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUser.uid);
+          await updateDoc(couponRef, {
+            claimedBy: currentUser.uid,
+            claimedAt: Date.now()
+          });
+          await updateDoc(userRef, {
+            karma: increment(-1)
+          });
+        }
+        showToast('Voucher claimed (-1 Karma). Copy it now or view it anytime in Ledger.', 'success');
       } catch (err) {
-        console.error('Claim error:', err);
-        showToast('Failed to claim code. Please try again.', 'error');
+        console.error('Claim coupon error:', err);
+        showToast('Could not claim voucher. Please try again.', 'error');
       }
     };
 
     window.handleReleaseCoupon = async function (couponId) {
-      if (!currentUser) return;
+      if (!currentUser || !currentUserProfile) return;
       const coupon = allCoupons.find((c) => c.id === couponId);
       if (!coupon || coupon.claimedBy !== currentUser.uid) return;
 
-      if (isLocalMode) {
-        coupon.claimedBy = null;
-        coupon.claimedAt = null;
-        saveLocalState();
-        renderAllViews();
-        showToast('Code released back to the vault.', 'info');
-        return;
-      }
-
       try {
-        const couponRef = doc(db, 'artifacts', appId, 'public', 'data', 'coupons', couponId);
-        await updateDoc(couponRef, {
-          claimedBy: null,
-          claimedAt: null
-        });
-        showToast('Code released back to the vault.', 'info');
+        if (isLocalMode) {
+          coupon.claimedBy = null;
+          coupon.claimedAt = null;
+          currentUserProfile.karma = (currentUserProfile.karma || 0) + 1;
+          saveLocalState();
+          updateHeaderUserUI();
+          renderAllViews();
+        } else {
+          const couponRef = doc(db, 'artifacts', appId, 'public', 'data', 'coupons', couponId);
+          const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', currentUser.uid);
+          await updateDoc(couponRef, {
+            claimedBy: null,
+            claimedAt: null
+          });
+          await updateDoc(userRef, {
+            karma: increment(1)
+          });
+        }
+        showToast('Voucher released back to the Vault (+1 Karma refunded).', 'info');
       } catch (err) {
-        console.error('Release error:', err);
-        showToast('Failed to release code.', 'error');
+        console.error('Release coupon error:', err);
+        showToast('Could not release voucher. Please try again.', 'error');
       }
     };
 
@@ -1071,49 +1158,59 @@
       const coupon = allCoupons.find((c) => c.id === couponId);
       if (!coupon) return;
 
-      const votedUsers = coupon.votedUsers || [];
+      const votedUsers = Array.isArray(coupon.votedUsers) ? coupon.votedUsers : [];
       if (votedUsers.includes(currentUser.uid)) {
-        showToast('You already voted on this code.', 'info');
+        showToast('You already voted on this voucher.', 'info');
         return;
       }
 
-      if (isLocalMode) {
-        coupon.workedVotes = (coupon.workedVotes || 0) + (worked ? 1 : 0);
-        coupon.failedVotes = (coupon.failedVotes || 0) + (worked ? 0 : 1);
-        coupon.votedUsers = [...votedUsers, currentUser.uid];
-        if (worked && coupon.sharedBy && coupon.sharedBy !== currentUser.uid) {
-          const sharer = allUsers.find((u) => u.uid === coupon.sharedBy);
-          if (sharer) {
-            sharer.karma = (sharer.karma || 0) + 1;
-            sharer.workedReceived = (sharer.workedReceived || 0) + 1;
-          }
-        }
-        saveLocalState();
-        renderAllViews();
-        showToast(worked ? 'Marked as Worked.' : 'Feedback recorded.', 'success');
-        return;
-      }
+      const nextFailedCount = (coupon.failedVotes || 0) + (worked ? 0 : 1);
+      const willAutoHide = !worked && nextFailedCount >= AUTO_HIDE_FAILED_THRESHOLD;
+      const shouldRewardSharer = worked && coupon.sharedBy && coupon.sharedBy !== currentUser.uid;
 
       try {
-        const couponRef = doc(db, 'artifacts', appId, 'public', 'data', 'coupons', couponId);
-        await updateDoc(couponRef, {
-          workedVotes: increment(worked ? 1 : 0),
-          failedVotes: increment(worked ? 0 : 1),
-          votedUsers: arrayUnion(currentUser.uid)
-        });
+        if (isLocalMode) {
+          if (worked) {
+            coupon.workedVotes = (coupon.workedVotes || 0) + 1;
+          } else {
+            coupon.failedVotes = (coupon.failedVotes || 0) + 1;
+          }
+          coupon.votedUsers = [...votedUsers, currentUser.uid];
+          if (shouldRewardSharer) {
+            const sharer = allUsers.find((u) => u.uid === coupon.sharedBy);
+            if (sharer) {
+              sharer.karma = (sharer.karma || 0) + 1;
+              sharer.workedReceived = (sharer.workedReceived || 0) + 1;
+            }
+          }
+          saveLocalState();
+          renderAllViews();
+        } else {
+          const couponRef = doc(db, 'artifacts', appId, 'public', 'data', 'coupons', couponId);
+          await updateDoc(couponRef, {
+            [worked ? 'workedVotes' : 'failedVotes']: increment(1),
+            votedUsers: arrayUnion(currentUser.uid)
+          });
 
-        if (worked && coupon.sharedBy && coupon.sharedBy !== currentUser.uid) {
-          const contributorRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', coupon.sharedBy);
-          await updateDoc(contributorRef, {
-            karma: increment(1),
-            workedReceived: increment(1)
-          }).catch(() => {});
+          if (shouldRewardSharer) {
+            const sharerRef = doc(db, 'artifacts', appId, 'public', 'data', 'users', coupon.sharedBy);
+            await updateDoc(sharerRef, {
+              karma: increment(1),
+              workedReceived: increment(1)
+            }).catch(() => {});
+          }
         }
 
-        showToast(worked ? 'Marked as Worked.' : 'Feedback recorded.', 'success');
+        if (willAutoHide) {
+          showToast(`Marked as Failed — this code hit ${AUTO_HIDE_FAILED_THRESHOLD} Failed votes and was auto-hidden from the Vault.`, 'warning');
+        } else if (worked) {
+          showToast('Thanks for verifying! (+1 Karma awarded to the sharer)', 'success');
+        } else {
+          showToast('Marked as Failed. Thanks for keeping the Vault clean.', 'info');
+        }
       } catch (err) {
-        console.error('Vote error:', err);
-        showToast('Could not submit vote.', 'error');
+        console.error('Vote coupon error:', err);
+        showToast('Could not submit your vote. Please try again.', 'error');
       }
     };
 
@@ -1124,60 +1221,398 @@
 
       if (pendingDeleteId !== couponId) {
         pendingDeleteId = couponId;
-        renderAllViews();
-        setTimeout(() => {
-          if (pendingDeleteId === couponId) {
-            pendingDeleteId = null;
-            renderAllViews();
-          }
+        clearTimeout(pendingDeleteTimer);
+        pendingDeleteTimer = setTimeout(() => {
+          pendingDeleteId = null;
+          renderAllViews();
         }, 4000);
+        renderAllViews();
         return;
       }
 
+      clearTimeout(pendingDeleteTimer);
       pendingDeleteId = null;
 
-      if (isLocalMode) {
-        allCoupons = allCoupons.filter((c) => c.id !== couponId);
-        saveLocalState();
-        renderAllViews();
-        showToast('Voucher removed.', 'info');
-        return;
-      }
-
       try {
-        const couponRef = doc(db, 'artifacts', appId, 'public', 'data', 'coupons', couponId);
-        await deleteDoc(couponRef);
-        showToast('Voucher removed from the vault.', 'info');
+        if (isLocalMode) {
+          allCoupons = allCoupons.filter((c) => c.id !== couponId);
+          saveLocalState();
+          renderAllViews();
+        } else {
+          const couponRef = doc(db, 'artifacts', appId, 'public', 'data', 'coupons', couponId);
+          await deleteDoc(couponRef);
+        }
+        showToast('Voucher deleted from the Vault.', 'info');
       } catch (err) {
-        console.error('Delete error:', err);
-        showToast('Could not remove voucher.', 'error');
+        console.error('Delete coupon error:', err);
+        showToast('Could not delete voucher.', 'error');
       }
     };
 
-    window.handleCopyCode = function (code) {
-      copyToClipboard(code);
-    };
+    // ==========================================
+    // 5. SMART EXTRACTION (ON-DEVICE OCR + OPTIONAL GEMINI AI)
+    // ==========================================
+    let tesseractLoadPromise = null;
 
-    window.handleToggleSave = function (couponId) {
-      if (savedCouponIds.has(couponId)) {
-        savedCouponIds.delete(couponId);
-        showToast('Removed from saved.', 'info');
-      } else {
-        savedCouponIds.add(couponId);
-        showToast('Added to saved.', 'success');
+    function loadTesseractScript() {
+      if (window.Tesseract) return Promise.resolve(window.Tesseract);
+      if (tesseractLoadPromise) return tesseractLoadPromise;
+      tesseractLoadPromise = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+        script.async = true;
+        script.onload = () => (window.Tesseract ? resolve(window.Tesseract) : reject(new Error('OCR engine unavailable')));
+        script.onerror = () => {
+          tesseractLoadPromise = null;
+          reject(new Error('Failed to load OCR library'));
+        };
+        document.head.appendChild(script);
+      });
+      return tesseractLoadPromise;
+    }
+
+    // Enhances dark-mode screenshots (e.g., GPay/PhonePe) into crisp dark-on-light text for accurate OCR
+    function preprocessImageForOCR(base64, mimeType) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const targetWidth = Math.min(1600, Math.max(1000, img.naturalWidth || 1000));
+            const scale = targetWidth / (img.naturalWidth || targetWidth);
+            const w = Math.round((img.naturalWidth || targetWidth) * scale);
+            const h = Math.round((img.naturalHeight || targetWidth) * scale);
+
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(img, 0, 0, w, h);
+
+            const imageData = ctx.getImageData(0, 0, w, h);
+            const data = imageData.data;
+
+            // Detect dark-mode background by sampling luminance
+            let lumSum = 0;
+            let sampleCount = 0;
+            for (let i = 0; i < data.length; i += 16) {
+              lumSum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+              sampleCount++;
+            }
+            const isDarkMode = sampleCount > 0 && (lumSum / sampleCount) < 128;
+
+            // Grayscale + auto-invert for dark mode + contrast boost
+            const contrast = 1.45;
+            for (let i = 0; i < data.length; i += 4) {
+              let g = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+              if (isDarkMode) g = 255 - g;
+              g = Math.max(0, Math.min(255, (g - 128) * contrast + 128));
+              data[i] = g;
+              data[i + 1] = g;
+              data[i + 2] = g;
+            }
+
+            ctx.putImageData(imageData, 0, 0);
+            resolve(canvas.toDataURL('image/png'));
+          } catch (err) {
+            resolve(`data:${mimeType};base64,${base64}`);
+          }
+        };
+        img.onerror = () => reject(new Error('Could not read uploaded image'));
+        img.src = `data:${mimeType};base64,${base64}`;
+      });
+    }
+
+    function parseExpiryFromText(text) {
+      const months = {
+        jan: 0, january: 0, feb: 1, february: 1, mar: 2, march: 2,
+        apr: 3, april: 3, may: 4, jun: 5, june: 5, jul: 6, july: 6,
+        aug: 7, august: 7, sep: 8, sept: 8, september: 8,
+        oct: 9, october: 9, nov: 10, november: 10, dec: 11, december: 11
+      };
+
+      // Pattern 1: "January 20, 2027" or "Jan 31 2027"
+      const mdyMatch = text.match(/\b(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/i);
+      if (mdyMatch) {
+        const dt = new Date(Number(mdyMatch[3]), months[mdyMatch[1].toLowerCase()], Number(mdyMatch[2]), 23, 59, 0);
+        if (!Number.isNaN(dt.getTime()) && dt.getTime() > Date.now()) return dt;
       }
-      try {
-        localStorage.setItem(LOCAL_STORAGE_KEYS.SAVED, JSON.stringify([...savedCouponIds]));
-      } catch (e) {}
-      updateSavedCounterUI();
-      renderAllViews();
-    };
 
-    // ==========================================
-    // 5. GEMINI AI EXTRACTION (TEXT & IMAGE)
-    // ==========================================
+      // Pattern 2: "20 January 2027" or "31 Jan 2027"
+      const dmyMatch = text.match(/\b(\d{1,2})(?:st|nd|rd|th)?\s+(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?),?\s+(20\d{2})\b/i);
+      if (dmyMatch) {
+        const dt = new Date(Number(dmyMatch[3]), months[dmyMatch[2].toLowerCase()], Number(dmyMatch[1]), 23, 59, 0);
+        if (!Number.isNaN(dt.getTime()) && dt.getTime() > Date.now()) return dt;
+      }
+
+      // Pattern 3: DD/MM/YYYY or DD-MM-YYYY
+      const numMatch = text.match(/\b(\d{1,2})[\/\-](\d{1,2})[\/\-](20\d{2})\b/);
+      if (numMatch) {
+        const d = Number(numMatch[1]);
+        const m = Number(numMatch[2]) - 1;
+        const y = Number(numMatch[3]);
+        const dt = new Date(y, m, d, 23, 59, 0);
+        if (!Number.isNaN(dt.getTime()) && dt.getTime() > Date.now()) return dt;
+      }
+
+      // Pattern 4: Relative ("tomorrow", "today", "in X days/hours")
+      if (/\btomorrow\b/i.test(text)) {
+        const dt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+        dt.setHours(23, 59, 0, 0);
+        return dt;
+      }
+      if (/\btoday\b/i.test(text)) {
+        const dt = new Date();
+        dt.setHours(23, 59, 0, 0);
+        return dt.getTime() > Date.now() ? dt : new Date(Date.now() + 6 * 60 * 60 * 1000);
+      }
+      const relMatch = text.match(/\b(?:in|for|next)\s+(\d{1,3})\s*(hours?|hrs?|days?)\b/i);
+      if (relMatch) {
+        const amt = Number(relMatch[1]);
+        const mult = /^h/i.test(relMatch[2]) ? 60 * 60 * 1000 : 24 * 60 * 60 * 1000;
+        return new Date(Date.now() + amt * mult);
+      }
+
+      return null;
+    }
+
+    function parseCouponTextLocally(rawText) {
+      const lines = rawText
+        .split(/\r?\n/)
+        .map((l) => l.replace(/\s+/g, ' ').trim())
+        .filter((l) => l.length > 0);
+      const lowerAll = rawText.toLowerCase();
+
+      // 1. Detect Coupon Code
+      const ignoredTokens = new Set([
+        'VALID', 'ONLY', 'HERE', 'ABOVE', 'BELOW', 'TODAY', 'APPLY', 'COPIED', 'DETAILS',
+        'EXPIRES', 'TERMS', 'OFFER', 'SPONSORED', 'REDEEM', 'VOLTE', 'INDIA', 'INDIAN',
+        'FLIGHTS', 'HOTELS', 'ORDERS', 'MINIMUM', 'MAXIMUM', 'SPEND', 'SHIPPING', 'USERS'
+      ]);
+
+      let code = '';
+      const explicitCodeMatch = rawText.match(/(?:promo|coupon|voucher|offer|use)?\s*code\s*(?:is)?\s*[:\-]?\s*([A-Z0-9][A-Z0-9_-]{3,23})/i);
+      if (explicitCodeMatch) {
+        const candidate = explicitCodeMatch[1].toUpperCase();
+        if (!ignoredTokens.has(candidate) && /[A-Z]/.test(candidate)) {
+          code = candidate;
+        }
+      }
+
+      if (!code) {
+        let bestCode = '';
+        let bestScore = -1;
+        lines.forEach((line, idx) => {
+          if (/^\d{1,2}:\d{2}\b/.test(line)) return;
+          if (/expires?\s+on|technology company|http|www\.|@/i.test(line)) return;
+
+          const tokens = line.match(/\b[A-Z0-9][A-Z0-9_-]{4,23}\b/g) || [];
+          for (const tok of tokens) {
+            if (ignoredTokens.has(tok)) continue;
+            if (/^\d+[KMG%]?$/i.test(tok)) continue;
+            if (/^(?:202\d|4G|5G|3G|LTE|VOLTE|AM|PM|INR|USD|EUR|GBP)$/i.test(tok)) continue;
+            if (/^\d{1,2}[AP]M$/i.test(tok)) continue;
+
+            const letters = (tok.match(/[A-Z]/g) || []).length;
+            const digits = (tok.match(/\d/g) || []).length;
+            if (letters < 2 || digits < 1) continue;
+
+            let score = 10;
+            if (line.length <= 28) score += 20;
+            if (tok.length >= 6 && tok.length <= 20) score += 10;
+            if (digits >= 2 && letters >= 3) score += 10;
+            if (idx < 14) score += 5;
+
+            if (score > bestScore) {
+              bestScore = score;
+              bestCode = tok;
+            }
+          }
+        });
+        code = bestCode;
+      }
+
+      // 2. Detect Brand
+      const knownBrands = [
+        ['bombay shaving company', 'Bombay Shaving Company'],
+        ['bombay shaving', 'Bombay Shaving Company'],
+        ['makemytrip', 'MakeMyTrip'],
+        ['bookmyshow', 'BookMyShow'],
+        ['tata cliq', 'Tata CLiQ'],
+        ['urban company', 'Urban Company'],
+        ['ixigo', 'ixigo'],
+        ['zomato', 'Zomato'],
+        ['swiggy', 'Swiggy'],
+        ['amazon', 'Amazon'],
+        ['flipkart', 'Flipkart'],
+        ['myntra', 'Myntra'],
+        ['ajio', 'AJIO'],
+        ['nykaa', 'Nykaa'],
+        ['goibibo', 'Goibibo'],
+        ['cleartrip', 'Cleartrip'],
+        ['uber', 'Uber'],
+        ['ola', 'Ola'],
+        ['rapido', 'Rapido'],
+        ['blinkit', 'Blinkit'],
+        ['zepto', 'Zepto'],
+        ['dominos', "Domino's"],
+        ['lenskart', 'Lenskart'],
+        ['mamaearth', 'Mamaearth'],
+        ['minimalist', 'Minimalist'],
+        ['bewakoof', 'Bewakoof'],
+        ['snitch', 'Snitch'],
+        ['boat', 'boAt'],
+        ['noise', 'Noise'],
+        ['croma', 'Croma'],
+        ['spotify', 'Spotify'],
+        ['netflix', 'Netflix'],
+        ['youtube', 'YouTube'],
+        ['pvr', 'PVR INOX'],
+        ['inox', 'PVR INOX'],
+        ['puma', 'Puma'],
+        ['nike', 'Nike'],
+        ['adidas', 'Adidas'],
+        ['cred', 'CRED'],
+        ['airtel', 'Airtel'],
+        ['jio', 'Jio']
+      ];
+
+      let brand = '';
+      for (const [needle, label] of knownBrands) {
+        if (lowerAll.includes(needle)) {
+          brand = label;
+          break;
+        }
+      }
+
+      if (!brand) {
+        for (let i = 0; i < lines.length; i++) {
+          const fromOnMatch = lines[i].match(/^(?:from|on)\s+([A-Za-z0-9&'. -]{2,36})$/i);
+          if (fromOnMatch) {
+            brand = fromOnMatch[1].replace(/\s+(flights?|hotels?|buses?|trains?|orders?|app|store)$/i, '').trim();
+            break;
+          }
+          if (/^sponsored\b/i.test(lines[i]) && i > 0) {
+            const prev = lines[i - 1].replace(/^[^A-Za-z0-9]+/, '').replace(/\.{2,}$/, '').trim();
+            if (prev.length >= 2 && prev.length <= 32 && !/^\d{1,2}:\d{2}/.test(prev)) {
+              brand = prev;
+              break;
+            }
+          }
+        }
+      }
+
+      // 3. Detect Offer Title
+      let title = '';
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].replace(/^[•·*|\-]+\s*/, '').trim();
+        if (line.length < 4 || line.length > 90) continue;
+        if (/^(?:sponsored|details|redeem now|how to redeem|expires? on|valid|maximum|minimum|no minimum|\d{1,2}:\d{2}|1\/\d)/i.test(line)) continue;
+        if (code && line.toUpperCase() === code) continue;
+
+        if (/(?:%\s*off|\boff\b|₹|rs\.?|inr|\$|€|£|flat\s+|up\s?to\s+|products?\s*@|cashback|free\s+|save\s+|discount)/i.test(line)) {
+          title = line;
+          const nextLine = lines[i + 1] ? lines[i + 1].trim() : '';
+          if (/^(?:on|from)\s+[A-Za-z0-9&'. -]{2,40}$/i.test(nextLine) && (title.length + nextLine.length) < 75) {
+            title = `${title} ${nextLine}`;
+          }
+          break;
+        }
+      }
+
+      // 4. Detect Category
+      let category = 'Shopping';
+      if (/(?:ixigo|flight|hotel|bus|train|travel|airline|makemytrip|goibibo|cleartrip|uber|ola|rapido|cab|ride)/i.test(lowerAll)) {
+        category = 'Travel';
+      } else if (/(?:zomato|swiggy|food|dining|restaurant|pizza|burger|cafe|dominos|blinkit|zepto|grocery|meal)/i.test(lowerAll)) {
+        category = 'Food & Dining';
+      } else if (/(?:movie|bookmyshow|pvr|inox|spotify|netflix|hotstar|prime video|concert|music|ott|cinema)/i.test(lowerAll)) {
+        category = 'Entertainment';
+      } else if (/(?:saas|software|cloud|hosting|domain|vpn|notion|figma|subscription|pro plan|ai tool)/i.test(lowerAll)) {
+        category = 'Tech & SaaS';
+      }
+
+      // 5. Detect Region
+      let region = 'Global';
+      if (/(?:₹|rs\.?\s*\d|inr\b|india|indian|upi|gpay|phonepe|paytm|ixigo|zomato|swiggy|flipkart|myntra|bombay)/i.test(lowerAll)) {
+        region = 'India';
+      } else if (/(?:\$\s*\d|\busd\b|\bus only\b)/i.test(lowerAll)) {
+        region = 'US';
+      } else if (/(?:£\s*\d|\bgbp\b|\buk only\b)/i.test(lowerAll)) {
+        region = 'UK';
+      } else if (/(?:€\s*\d|\beur\b|\beu only\b)/i.test(lowerAll)) {
+        region = 'EU';
+      }
+
+      // 6. Detect Code Type
+      const looksUniqueCode = Boolean(code && code.length >= 10 && /[A-Z]/.test(code) && /\d/.test(code));
+      const mentionsReusable = /valid for all users|reusable|multiple times/i.test(lowerAll);
+      const codeType = (looksUniqueCode && !mentionsReusable) || /unique|scratch card|single[\s-]use/i.test(lowerAll)
+        ? 'single-use'
+        : 'reusable';
+
+      // 7. Detect Expiry Date
+      const expiryDate = parseExpiryFromText(rawText);
+
+      // 8. Detect Concise Terms
+      const termMatches = [];
+      for (const rawLine of lines) {
+        const clean = rawLine.replace(/^[•·*|\-]+\s*/, '').trim();
+        if (clean.length < 6 || clean.length > 95) continue;
+        if (/^expires?\s+on|technology company|contact:|@.*\.com/i.test(clean)) continue;
+        if (/(?:minimum|no minimum|maximum|free shipping|valid for|one-time|new user|app only|orders above|first order|per user|min\s+(?:spend|order|cart))/i.test(clean)) {
+          termMatches.push(clean.replace(/\.$/, ''));
+          if (termMatches.length >= 3) break;
+        }
+      }
+      const terms = termMatches.join(', ');
+
+      return { brand, title, code, category, region, codeType, expiryDate, terms };
+    }
+
+    function applyExtractedFields(parsed) {
+      let filledCount = 0;
+      if (parsed.brand) {
+        document.getElementById('formBrand').value = parsed.brand;
+        filledCount++;
+      }
+      if (parsed.code) {
+        document.getElementById('formCode').value = parsed.code.toUpperCase();
+        filledCount++;
+      }
+      if (parsed.title) {
+        document.getElementById('formTitle').value = parsed.title;
+        filledCount++;
+      }
+      if (parsed.terms) {
+        document.getElementById('formTerms').value = parsed.terms;
+      }
+
+      const validCats = ['Food & Dining', 'Shopping', 'Travel', 'Tech & SaaS', 'Entertainment', 'Other'];
+      if (validCats.includes(parsed.category)) {
+        document.getElementById('formCategory').value = parsed.category;
+      }
+      const validRegions = ['Global', 'India', 'US', 'EU', 'UK', 'Other'];
+      if (validRegions.includes(parsed.region)) {
+        document.getElementById('formRegion').value = parsed.region;
+      }
+      if (parsed.codeType === 'single-use' || parsed.codeType === 'reusable') {
+        document.getElementById('formCodeType').value = parsed.codeType;
+      }
+
+      if (parsed.expiryDate instanceof Date && !Number.isNaN(parsed.expiryDate.getTime())) {
+        document.getElementById('formExpiry').value = formatLocalDateTimeInput(parsed.expiryDate);
+        filledCount++;
+      } else if (parsed.expiryHoursFromNow) {
+        const hours = Math.max(1, Math.min(720, Number(parsed.expiryHoursFromNow) || 48));
+        const dt = new Date(Date.now() + hours * 60 * 60 * 1000);
+        document.getElementById('formExpiry').value = formatLocalDateTimeInput(dt);
+      }
+
+      return filledCount;
+    }
+
     async function callGeminiWithBackoff(payload) {
-      const apiKey = USER_CONFIG.geminiApiKey || "";
+      const apiKey = (USER_CONFIG.geminiApiKey || '').trim();
       const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
       const delays = [1000, 2000, 4000];
 
@@ -1208,6 +1643,38 @@
       }
     }
 
+    async function extractWithLocalOCR(rawText, statusMsg) {
+      let combinedText = rawText;
+
+      if (aiImageBase64 && aiImageMimeType) {
+        statusMsg.textContent = 'Loading on-device OCR scanner (first run takes a few seconds)...';
+        const Tesseract = await loadTesseractScript();
+
+        statusMsg.textContent = 'Enhancing screenshot for scanning...';
+        const preparedDataUrl = await preprocessImageForOCR(aiImageBase64, aiImageMimeType);
+
+        statusMsg.textContent = 'Scanning screenshot... 0%';
+        const ocrResult = await Tesseract.recognize(preparedDataUrl, 'eng', {
+          logger: (m) => {
+            if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+              statusMsg.textContent = `Scanning screenshot... ${Math.round(m.progress * 100)}%`;
+            }
+          }
+        });
+
+        const scannedText = (ocrResult?.data?.text || '').trim();
+        combinedText = [rawText, scannedText].filter(Boolean).join('\n');
+      }
+
+      if (!combinedText.trim()) {
+        throw new Error('No readable text detected in screenshot.');
+      }
+
+      const parsed = parseCouponTextLocally(combinedText);
+      const filledCount = applyExtractedFields(parsed);
+      return { parsed, filledCount };
+    }
+
     async function handleAIExtract() {
       const rawText = document.getElementById('aiPasteInput').value.trim();
       const statusMsg = document.getElementById('aiStatusMsg');
@@ -1220,12 +1687,16 @@
       }
 
       btn.disabled = true;
-      btnText.textContent = 'Extracting...';
+      btnText.textContent = 'Scanning...';
       statusMsg.className = 'text-xs font-medium text-ink-600 dark:text-ink-400';
-      statusMsg.textContent = 'Analyzing coupon details with Gemini AI...';
       statusMsg.classList.remove('hidden');
 
-      const prompt = `Extract coupon details from the provided text and/or image.
+      const hasGeminiKey = Boolean(USER_CONFIG.geminiApiKey && USER_CONFIG.geminiApiKey.trim());
+
+      try {
+        if (hasGeminiKey) {
+          statusMsg.textContent = 'Analyzing coupon details with Gemini AI...';
+          const prompt = `Extract coupon details from the provided text and/or image.
 Return JSON matching the schema.
 - category must be one of: "Food & Dining", "Shopping", "Travel", "Tech & SaaS", "Entertainment", "Other".
 - region must be one of: "Global", "India", "US", "EU", "UK", "Other".
@@ -1233,75 +1704,67 @@ Return JSON matching the schema.
 - expiryHoursFromNow should be an integer estimate of hours until expiry (default 48 if not specified).
 Text provided: ${rawText || '(See attached image)'}`;
 
-      const parts = [{ text: prompt }];
-      if (aiImageBase64 && aiImageMimeType) {
-        parts.push({
-          inlineData: {
-            mimeType: aiImageMimeType,
-            data: aiImageBase64
+          const parts = [{ text: prompt }];
+          if (aiImageBase64 && aiImageMimeType) {
+            parts.push({
+              inlineData: {
+                mimeType: aiImageMimeType,
+                data: aiImageBase64
+              }
+            });
           }
-        });
-      }
 
-      const payload = {
-        contents: [{ role: 'user', parts }],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          responseSchema: {
-            type: 'OBJECT',
-            properties: {
-              brand: { type: 'STRING' },
-              title: { type: 'STRING' },
-              code: { type: 'STRING' },
-              category: { type: 'STRING' },
-              region: { type: 'STRING' },
-              codeType: { type: 'STRING' },
-              expiryHoursFromNow: { type: 'INTEGER' },
-              terms: { type: 'STRING' }
-            },
-            required: ['brand', 'title', 'code', 'category', 'region', 'codeType']
+          const payload = {
+            contents: [{ role: 'user', parts }],
+            generationConfig: {
+              responseMimeType: 'application/json',
+              responseSchema: {
+                type: 'OBJECT',
+                properties: {
+                  brand: { type: 'STRING' },
+                  title: { type: 'STRING' },
+                  code: { type: 'STRING' },
+                  category: { type: 'STRING' },
+                  region: { type: 'STRING' },
+                  codeType: { type: 'STRING' },
+                  expiryHoursFromNow: { type: 'INTEGER' },
+                  terms: { type: 'STRING' }
+                },
+                required: ['brand', 'title', 'code', 'category', 'region', 'codeType']
+              }
+            }
+          };
+
+          try {
+            const result = await callGeminiWithBackoff(payload);
+            const textOut = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!textOut) throw new Error('Empty AI response');
+            applyExtractedFields(JSON.parse(textOut));
+            statusMsg.className = 'text-xs font-medium text-emerald-700 dark:text-emerald-400';
+            statusMsg.textContent = 'Form auto-filled with Gemini AI. Review the details and click Publish.';
+            showToast('Coupon details extracted with AI.', 'success');
+            return;
+          } catch (geminiErr) {
+            console.warn('Gemini unavailable, falling back to on-device OCR:', geminiErr);
           }
         }
-      };
 
-      try {
-        const result = await callGeminiWithBackoff(payload);
-        const textOut = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!textOut) throw new Error('Empty response from AI');
-
-        const parsed = JSON.parse(textOut);
-
-        if (parsed.brand) document.getElementById('formBrand').value = parsed.brand;
-        if (parsed.code) document.getElementById('formCode').value = parsed.code.toUpperCase();
-        if (parsed.title) document.getElementById('formTitle').value = parsed.title;
-        if (parsed.terms) document.getElementById('formTerms').value = parsed.terms;
-
-        const validCats = ['Food & Dining', 'Shopping', 'Travel', 'Tech & SaaS', 'Entertainment', 'Other'];
-        if (validCats.includes(parsed.category)) {
-          document.getElementById('formCategory').value = parsed.category;
+        const { filledCount } = await extractWithLocalOCR(rawText, statusMsg);
+        if (filledCount === 0) {
+          statusMsg.className = 'text-xs font-medium text-amber-700 dark:text-amber-400';
+          statusMsg.textContent = 'Scanned image, but could not confidently detect the code. Please fill the fields manually.';
+        } else {
+          statusMsg.className = 'text-xs font-medium text-emerald-700 dark:text-emerald-400';
+          statusMsg.textContent = 'Form auto-filled via on-device OCR. Quickly verify the code & amount, then click Publish.';
+          showToast('Voucher details extracted from screenshot.', 'success');
         }
-        const validRegions = ['Global', 'India', 'US', 'EU', 'UK', 'Other'];
-        if (validRegions.includes(parsed.region)) {
-          document.getElementById('formRegion').value = parsed.region;
-        }
-        if (parsed.codeType === 'single-use' || parsed.codeType === 'reusable') {
-          document.getElementById('formCodeType').value = parsed.codeType;
-        }
-
-        const hours = Math.max(1, Math.min(720, Number(parsed.expiryHoursFromNow) || 48));
-        const dt = new Date(Date.now() + hours * 60 * 60 * 1000);
-        document.getElementById('formExpiry').value = formatLocalDateTimeInput(dt);
-
-        statusMsg.className = 'text-xs font-medium text-emerald-700 dark:text-emerald-400';
-        statusMsg.textContent = 'Form auto-filled. Review the details and click Publish.';
-        showToast('Coupon details extracted with AI.', 'success');
       } catch (err) {
-        console.error('AI extract error:', err);
+        console.error('Smart extract error:', err);
         statusMsg.className = 'text-xs font-medium text-rose-700 dark:text-rose-400';
-        statusMsg.textContent = 'Could not extract automatically. Please fill the fields manually.';
+        statusMsg.textContent = 'Could not scan automatically. Please fill the fields manually.';
       } finally {
         btn.disabled = false;
-        btnText.textContent = 'Auto-Fill With AI';
+        btnText.textContent = 'Auto-Fill Details';
       }
     }
 
@@ -1338,12 +1801,16 @@ Text provided: ${rawText || '(See attached image)'}`;
       const hasVoted = currentUser && (coupon.votedUsers || []).includes(currentUser.uid);
       const isConfirmingDelete = pendingDeleteId === coupon.id;
       const isSaved = savedCouponIds.has(coupon.id);
+      const isHiddenByFailures = isAutoHiddenByFailures(coupon);
+      const safeId = escapeHtml(coupon.id);
 
       const typeBadge = isSingleUse
         ? `<span class="px-2 py-0.5 bg-ink-950 dark:bg-bone-50 text-bone-50 dark:text-ink-950 text-[9px] font-semibold uppercase tracking-[0.18em]">Single-Use</span>`
         : `<span class="px-2 py-0.5 border border-ink-950/30 dark:border-bone-50/30 text-ink-950 dark:text-bone-50 text-[9px] font-semibold uppercase tracking-[0.18em]">Reusable</span>`;
 
-      const timeBadge = countdown.expired
+      const timeBadge = isHiddenByFailures
+        ? `<span class="text-[10px] tracking-[0.14em] uppercase font-semibold text-rose-700 dark:text-rose-400">Hidden (${AUTO_HIDE_FAILED_THRESHOLD}+ Failed)</span>`
+        : countdown.expired
         ? `<span class="text-[10px] tracking-[0.14em] uppercase text-ink-400">Expired</span>`
         : countdown.urgent
         ? `<span class="text-[10px] tracking-[0.14em] uppercase font-semibold text-rose-700 dark:text-rose-400 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-rose-600 animate-pulse"></span>${countdown.text}</span>`
@@ -1356,21 +1823,21 @@ Text provided: ${rawText || '(See attached image)'}`;
             <div class="space-y-3">
               <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-bone-100 dark:bg-ink-950 border border-ink-950 dark:border-bone-50">
                 <code class="text-sm font-mono font-semibold text-ink-950 dark:text-bone-50 tracking-wider truncate">${escapeHtml(coupon.code)}</code>
-                <button onclick="handleCopyCode('${escapeHtml(coupon.code)}')" class="px-3 py-1 bg-ink-950 dark:bg-bone-50 hover:opacity-80 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.18em] uppercase shrink-0 transition-opacity">
+                <button onclick="handleCopyCode('${safeId}')" class="px-3 py-1 bg-ink-950 dark:bg-bone-50 hover:opacity-80 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.18em] uppercase shrink-0 transition-opacity">
                   Copy
                 </button>
               </div>
               ${isClaimedByMe ? `
                 <div class="flex items-center justify-between gap-2">
                   <div class="flex items-center gap-2">
-                    <button onclick="handleVoteCoupon('${coupon.id}', true)" ${hasVoted ? 'disabled' : ''} class="px-2.5 py-1 border border-ink-950/20 dark:border-bone-50/20 hover:bg-ink-950 hover:text-bone-50 dark:hover:bg-bone-50 dark:hover:text-ink-950 disabled:opacity-35 text-[10px] font-semibold tracking-[0.14em] uppercase transition-colors">
+                    <button onclick="handleVoteCoupon('${safeId}', true)" ${hasVoted ? 'disabled' : ''} class="px-2.5 py-1 border border-ink-950/20 dark:border-bone-50/20 hover:bg-ink-950 hover:text-bone-50 dark:hover:bg-bone-50 dark:hover:text-ink-950 disabled:opacity-35 text-[10px] font-semibold tracking-[0.14em] uppercase transition-colors">
                       ✓ Worked
                     </button>
-                    <button onclick="handleVoteCoupon('${coupon.id}', false)" ${hasVoted ? 'disabled' : ''} class="px-2.5 py-1 border border-ink-950/20 dark:border-bone-50/20 hover:bg-rose-700 hover:text-white hover:border-rose-700 disabled:opacity-35 text-[10px] font-semibold tracking-[0.14em] uppercase transition-colors">
+                    <button onclick="handleVoteCoupon('${safeId}', false)" ${hasVoted ? 'disabled' : ''} class="px-2.5 py-1 border border-ink-950/20 dark:border-bone-50/20 hover:bg-rose-700 hover:text-white hover:border-rose-700 disabled:opacity-35 text-[10px] font-semibold tracking-[0.14em] uppercase transition-colors">
                       ✕ Failed
                     </button>
                   </div>
-                  <button onclick="handleReleaseCoupon('${coupon.id}')" class="text-[10px] tracking-[0.16em] uppercase text-ink-600 dark:text-ink-400 hover:text-ink-950 dark:hover:text-bone-50 underline underline-offset-4">
+                  <button onclick="handleReleaseCoupon('${safeId}')" class="text-[10px] tracking-[0.16em] uppercase text-ink-600 dark:text-ink-400 hover:text-ink-950 dark:hover:text-bone-50 underline underline-offset-4">
                     Release
                   </button>
                 </div>
@@ -1387,7 +1854,7 @@ Text provided: ${rawText || '(See attached image)'}`;
           actionArea = `
             <div class="flex items-center justify-between gap-2 px-3.5 py-2 bg-bone-100/80 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15">
               <code class="text-sm font-mono text-ink-400 tracking-widest select-none">••••-••••</code>
-              <button onclick="handleClaimCoupon('${coupon.id}')" class="px-4 py-1.5 bg-ink-950 dark:bg-bone-50 hover:opacity-80 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.18em] uppercase transition-opacity">
+              <button onclick="handleClaimCoupon('${safeId}')" class="px-4 py-1.5 bg-ink-950 dark:bg-bone-50 hover:opacity-80 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.18em] uppercase transition-opacity">
                 Claim (-1)
               </button>
             </div>
@@ -1398,17 +1865,17 @@ Text provided: ${rawText || '(See attached image)'}`;
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-bone-100/80 dark:bg-ink-950 border border-ink-950/20 dark:border-bone-50/20">
               <code class="text-sm font-mono font-semibold text-ink-950 dark:text-bone-50 tracking-wider truncate">${escapeHtml(coupon.code)}</code>
-              <button onclick="handleCopyCode('${escapeHtml(coupon.code)}')" class="px-3 py-1 bg-ink-950 dark:bg-bone-50 hover:opacity-80 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.18em] uppercase shrink-0 transition-opacity">
+              <button onclick="handleCopyCode('${safeId}')" class="px-3 py-1 bg-ink-950 dark:bg-bone-50 hover:opacity-80 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.18em] uppercase shrink-0 transition-opacity">
                 Copy
               </button>
             </div>
             <div class="flex items-center justify-between text-[11px]">
               <span class="tracking-wide text-ink-600 dark:text-ink-400">Trust: <strong class="text-ink-950 dark:text-bone-50">${trust.label}</strong></span>
               <div class="flex items-center gap-1.5">
-                <button onclick="handleVoteCoupon('${coupon.id}', true)" ${hasVoted ? 'disabled' : ''} class="px-2 py-0.5 border border-ink-950/20 dark:border-bone-50/20 hover:bg-ink-950 hover:text-bone-50 dark:hover:bg-bone-50 dark:hover:text-ink-950 disabled:opacity-35 text-[10px] font-medium transition-colors" title="Worked">
+                <button onclick="handleVoteCoupon('${safeId}', true)" ${hasVoted ? 'disabled' : ''} class="px-2 py-0.5 border border-ink-950/20 dark:border-bone-50/20 hover:bg-ink-950 hover:text-bone-50 dark:hover:bg-bone-50 dark:hover:text-ink-950 disabled:opacity-35 text-[10px] font-medium transition-colors" title="Worked">
                   ✓ ${coupon.workedVotes || 0}
                 </button>
-                <button onclick="handleVoteCoupon('${coupon.id}', false)" ${hasVoted ? 'disabled' : ''} class="px-2 py-0.5 border border-ink-950/20 dark:border-bone-50/20 hover:bg-rose-700 hover:text-white hover:border-rose-700 disabled:opacity-35 text-[10px] font-medium transition-colors" title="Failed">
+                <button onclick="handleVoteCoupon('${safeId}', false)" ${hasVoted ? 'disabled' : ''} class="px-2 py-0.5 border border-ink-950/20 dark:border-bone-50/20 hover:bg-rose-700 hover:text-white hover:border-rose-700 disabled:opacity-35 text-[10px] font-medium transition-colors" title="Failed">
                   ✕ ${coupon.failedVotes || 0}
                 </button>
               </div>
@@ -1428,7 +1895,7 @@ Text provided: ${rawText || '(See attached image)'}`;
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 ${typeBadge}
-                <button onclick="handleToggleSave('${coupon.id}')" class="p-1 text-ink-950 dark:text-bone-50 hover:opacity-60 transition-opacity" title="${isSaved ? 'Remove from saved' : 'Save voucher'}">
+                <button onclick="handleToggleSave('${safeId}')" class="p-1 text-ink-950 dark:text-bone-50 hover:opacity-60 transition-opacity" title="${isSaved ? 'Remove from saved' : 'Save voucher'}">
                   <svg class="w-4 h-4" fill="${isSaved ? 'currentColor' : 'none'}" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
                   </svg>
@@ -1452,7 +1919,7 @@ Text provided: ${rawText || '(See attached image)'}`;
               <div class="flex items-center gap-3 shrink-0">
                 ${timeBadge}
                 ${isOwner ? `
-                  <button onclick="handleDeleteCoupon('${coupon.id}')" class="font-semibold transition-colors ${
+                  <button onclick="handleDeleteCoupon('${safeId}')" class="font-semibold transition-colors ${
                     isConfirmingDelete
                       ? 'px-2 py-0.5 bg-rose-700 text-white'
                       : 'text-ink-600 dark:text-ink-400 hover:text-rose-700 dark:hover:text-rose-400 underline underline-offset-4'
@@ -1474,7 +1941,7 @@ Text provided: ${rawText || '(See attached image)'}`;
       const type = document.getElementById('typeFilter').value;
       const sort = document.getElementById('sortFilter').value;
 
-      const activePool = allCoupons.filter((c) => c.expiresAt > now);
+      const activePool = allCoupons.filter((c) => c.expiresAt > now && !isAutoHiddenByFailures(c));
       const expiringSoonCount = activePool.filter((c) => c.expiresAt - now <= 24 * 60 * 60 * 1000).length;
       const totalClaimed = allCoupons.filter((c) => c.claimedBy).length;
 
@@ -1564,7 +2031,7 @@ Text provided: ${rawText || '(See attached image)'}`;
 
     function renderLeaderboard() {
       const now = Date.now();
-      const activeCount = allCoupons.filter((c) => c.expiresAt > now).length;
+      const activeCount = allCoupons.filter((c) => c.expiresAt > now && !isAutoHiddenByFailures(c)).length;
       const totalClaimed = allCoupons.filter((c) => c.claimedBy).length;
       const totalWorked = allCoupons.reduce((acc, c) => acc + (c.workedVotes || 0), 0);
       const totalFailed = allCoupons.reduce((acc, c) => acc + (c.failedVotes || 0), 0);
@@ -1887,6 +2354,7 @@ Text provided: ${rawText || '(See attached image)'}`;
     // 8. BOOTSTRAP
     // ==========================================
     initTheme();
+    loadSavedCoupons();
     updateSavedCounterUI();
     renderCategoryPills();
     setDefaultExpiryInput();
