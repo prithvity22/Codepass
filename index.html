@@ -926,6 +926,7 @@
     const CATEGORIES = ['All', 'Food & Dining', 'Shopping', 'Travel', 'Tech & SaaS', 'Entertainment', 'Other'];
     const STARTING_KARMA = 1;
     const AUTO_HIDE_FAILED_THRESHOLD = 3;
+    const CLAIMED_GRACE_MS = 2 * 60 * 1000; // Keep claimed single-use codes visible in Vault for 2 minutes
     const LOCAL_STORAGE_KEY = 'codepass_local_state_v1';
     const SAVED_STORAGE_KEY = 'codepass_saved_coupons_v1';
     const THEME_STORAGE_KEY = 'codepass_theme_v1';
@@ -959,6 +960,7 @@
     let unsubscribeCoupons = null;
     let unsubscribeUsers = null;
     let isAuthTransitioning = false;
+    let claimedRefreshTimer = null;
 
     let aiImageBase64 = null;
     let aiImageMimeType = null;
@@ -1083,6 +1085,56 @@
 
     function isAutoHiddenByFailures(coupon) {
       return Number(coupon.failedVotes || 0) >= AUTO_HIDE_FAILED_THRESHOLD;
+    }
+
+    function isRecentlyClaimed(coupon, now = Date.now()) {
+      return Boolean(
+        coupon &&
+        coupon.codeType === 'single-use' &&
+        coupon.claimedBy &&
+        coupon.claimedAt &&
+        (now - Number(coupon.claimedAt)) < CLAIMED_GRACE_MS
+      );
+    }
+
+    function formatGraceCountdown(claimedAt, now = Date.now()) {
+      const remainingSec = Math.max(0, Math.ceil((Number(claimedAt) + CLAIMED_GRACE_MS - now) / 1000));
+      const mins = Math.floor(remainingSec / 60);
+      const secs = remainingSec % 60;
+      if (mins > 0) return `${mins}m ${String(secs).padStart(2, '0')}s`;
+      return `${secs}s`;
+    }
+
+    function syncClaimedGraceTimers() {
+      clearInterval(claimedRefreshTimer);
+      claimedRefreshTimer = null;
+
+      const now = Date.now();
+      const hasRecent = allCoupons.some((c) => isRecentlyClaimed(c, now));
+      if (!hasRecent) return;
+
+      claimedRefreshTimer = setInterval(() => {
+        const tickNow = Date.now();
+        let needsRerender = false;
+
+        document.querySelectorAll('[data-grace-claimed-at]').forEach((el) => {
+          const claimedAt = Number(el.dataset.graceClaimedAt);
+          if (!claimedAt || tickNow >= claimedAt + CLAIMED_GRACE_MS) {
+            needsRerender = true;
+          } else {
+            el.textContent = formatGraceCountdown(claimedAt, tickNow);
+          }
+        });
+
+        const stillHasRecent = allCoupons.some((c) => isRecentlyClaimed(c, tickNow));
+        if (!stillHasRecent) {
+          clearInterval(claimedRefreshTimer);
+          claimedRefreshTimer = null;
+        }
+        if (needsRerender && activeTab === 'explore') {
+          renderExploreFeed();
+        }
+      }, 1000);
     }
 
     function loadSavedCoupons() {
@@ -2646,6 +2698,7 @@
       const isOwner = currentUser && coupon.sharedBy === currentUser.uid;
       const isClaimedByMe = currentUser && coupon.claimedBy === currentUser.uid;
       const isClaimedByOther = coupon.claimedBy && (!currentUser || coupon.claimedBy !== currentUser.uid);
+      const recentlyClaimedInVault = mode === 'explore' && isRecentlyClaimed(coupon);
       const trust = getSuccessRate(coupon);
       const hasVoted = currentUser && (coupon.votedUsers || []).includes(currentUser.uid);
       const isConfirmingDelete = pendingDeleteId === coupon.id;
@@ -2653,7 +2706,9 @@
       const isHiddenByFailures = isAutoHiddenByFailures(coupon);
       const safeId = escapeHtml(coupon.id);
 
-      const typeBadge = isSingleUse
+      const typeBadge = recentlyClaimedInVault
+        ? `<span class="px-2 py-0.5 bg-emerald-700 dark:bg-emerald-500 text-white dark:text-ink-950 text-[9px] font-semibold uppercase tracking-[0.18em]">Claimed</span>`
+        : isSingleUse
         ? `<span class="px-2 py-0.5 bg-ink-950 dark:bg-bone-50 text-bone-50 dark:text-ink-950 text-[9px] font-semibold uppercase tracking-[0.18em]">Single-Use</span>`
         : `<span class="px-2 py-0.5 border border-ink-950/30 dark:border-bone-50/30 text-ink-950 dark:text-bone-50 text-[9px] font-semibold uppercase tracking-[0.18em]">Reusable</span>`;
 
@@ -2670,6 +2725,12 @@
         if (isClaimedByMe || mode === 'shared') {
           actionArea = `
             <div class="space-y-3">
+              ${recentlyClaimedInVault && isClaimedByMe ? `
+                <div class="flex items-center justify-between gap-2 text-[10px] tracking-[0.14em] uppercase text-emerald-700 dark:text-emerald-400 font-semibold">
+                  <span>Claimed &bull; Saved In Ledger</span>
+                  <span class="font-mono text-ink-600 dark:text-ink-400">Hides in <span data-grace-claimed-at="${coupon.claimedAt}">${formatGraceCountdown(coupon.claimedAt)}</span></span>
+                </div>
+              ` : ''}
               <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 bg-bone-100 dark:bg-ink-950 border border-ink-950 dark:border-bone-50">
                 <code class="text-sm font-mono font-semibold text-ink-950 dark:text-bone-50 tracking-wider truncate">${escapeHtml(coupon.code)}</code>
                 <button onclick="handleCopyCode('${safeId}')" class="px-3 py-1 bg-ink-950 dark:bg-bone-50 hover:opacity-80 text-bone-50 dark:text-ink-950 text-[10px] font-semibold tracking-[0.18em] uppercase shrink-0 transition-opacity">
@@ -2700,8 +2761,15 @@
           `;
         } else if (isClaimedByOther) {
           actionArea = `
-            <div class="px-3 py-2.5 bg-bone-100/70 dark:bg-ink-950 border border-ink-950/10 dark:border-bone-50/10 text-center text-[11px] tracking-[0.16em] uppercase text-ink-400">
-              Claimed
+            <div class="space-y-1.5">
+              <div class="px-3 py-2.5 bg-bone-100/70 dark:bg-ink-950 border border-ink-950/15 dark:border-bone-50/15 text-center text-[11px] font-semibold tracking-[0.16em] uppercase text-ink-600 dark:text-ink-400">
+                Claimed${coupon.claimedByName ? ` By ${escapeHtml(coupon.claimedByName)}` : ''}
+              </div>
+              ${recentlyClaimedInVault ? `
+                <div class="text-center text-[10px] tracking-[0.14em] uppercase text-ink-600 dark:text-ink-400">
+                  Removing from Vault in <span class="font-mono font-semibold" data-grace-claimed-at="${coupon.claimedAt}">${formatGraceCountdown(coupon.claimedAt)}</span>
+                </div>
+              ` : ''}
             </div>
           `;
         } else {
@@ -2740,8 +2808,14 @@
         `;
       }
 
+      const cardBorderClass = recentlyClaimedInVault
+        ? isClaimedByMe
+          ? 'border-emerald-700/60 dark:border-emerald-400/50'
+          : 'border-ink-950/10 dark:border-bone-50/10 opacity-75'
+        : 'border-ink-950/15 dark:border-bone-50/15';
+
       return `
-        <article class="arch-card flex flex-col justify-between bg-bone-50 dark:bg-ink-900 border border-ink-950/15 dark:border-bone-50/15 p-6">
+        <article class="arch-card flex flex-col justify-between bg-bone-50 dark:bg-ink-900 border ${cardBorderClass} p-6">
           <div class="space-y-4">
             <!-- Top Row: Brand & Badges -->
             <div class="flex items-start justify-between gap-3">
@@ -2798,6 +2872,15 @@
         return true;
       });
 
+      const vaultPool = allCoupons.filter((c) => {
+        if (!c.expiresAt || c.expiresAt <= now) return false;
+        if (isAutoHiddenByFailures(c)) return false;
+        if (c.codeType === 'single-use' && c.claimedBy) {
+          return isRecentlyClaimed(c, now);
+        }
+        return true;
+      });
+
       const expiringSoonCount = activePool.filter((c) => c.expiresAt - now <= 24 * 60 * 60 * 1000).length;
       const totalRescued = allCoupons.filter((c) => Boolean(c.claimedBy)).length;
 
@@ -2817,7 +2900,7 @@
       const typeVal = document.getElementById('typeFilter')?.value || 'All';
       const sortVal = document.getElementById('sortFilter')?.value || 'expiring';
 
-      let filtered = activePool.filter((c) => {
+      let filtered = vaultPool.filter((c) => {
         if (selectedCategory !== 'All' && c.category !== selectedCategory) return false;
         if (regionVal !== 'All' && c.region !== regionVal) return false;
         if (typeVal !== 'All' && c.codeType !== typeVal) return false;
@@ -2872,6 +2955,7 @@
       empty.classList.add('hidden');
       grid.classList.remove('hidden');
       grid.innerHTML = filtered.map((c) => createCouponCardHTML(c, 'explore')).join('');
+      syncClaimedGraceTimers();
     }
 
     function renderMyActivity() {
@@ -3145,6 +3229,10 @@
       ['explore', 'requests', 'activity', 'leaderboard'].forEach((t) => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabName);
       });
+
+      if (tabName === 'explore') {
+        renderExploreFeed();
+      }
 
       document.querySelectorAll('.nav-tab').forEach((btn) => {
         const isActive = btn.dataset.tab === tabName;
