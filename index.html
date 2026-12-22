@@ -1123,6 +1123,22 @@
       btn.classList.toggle('dark:text-bone-50', !showSavedOnly);
     }
 
+    function createGuestProfile(uid) {
+      return {
+        uid,
+        displayName: `Guest_${String(uid || '').slice(-4).toUpperCase()}`,
+        email: '',
+        authProvider: 'guest',
+        karma: STARTING_KARMA,
+        sharedCount: 0,
+        claimedCount: 0,
+        redeemedCount: 0,
+        workedReceived: 0,
+        createdAt: Date.now(),
+        lastLoginAt: Date.now()
+      };
+    }
+
     function isRegisteredUser() {
       if (isLocalMode) {
         return Boolean(currentUserProfile && currentUserProfile.authProvider && currentUserProfile.authProvider !== 'guest');
@@ -1199,19 +1215,7 @@
 
       let me = allUsers.find((u) => u.uid === uid);
       if (!me) {
-        me = {
-          uid,
-          displayName: `Guest_${uid.slice(-4).toUpperCase()}`,
-          email: '',
-          authProvider: 'guest',
-          karma: STARTING_KARMA,
-          sharedCount: 0,
-          claimedCount: 0,
-          redeemedCount: 0,
-          workedReceived: 0,
-          createdAt: Date.now(),
-          lastLoginAt: Date.now()
-        };
+        me = createGuestProfile(uid);
         allUsers.push(me);
       }
       currentUserProfile = me;
@@ -1233,22 +1237,6 @@
         return USER_CONFIG.firebase;
       }
       return null;
-    }
-
-    function createGuestProfile(uid) {
-      return {
-        uid,
-        displayName: `Guest_${String(uid || '0000').slice(-4).toUpperCase()}`,
-        email: '',
-        authProvider: 'guest',
-        karma: STARTING_KARMA,
-        sharedCount: 0,
-        claimedCount: 0,
-        redeemedCount: 0,
-        workedReceived: 0,
-        createdAt: Date.now(),
-        lastLoginAt: Date.now()
-      };
     }
 
     function detachRealtimeListeners() {
@@ -2088,6 +2076,57 @@
       return null;
     }
 
+    function isGarbledOCRLine(line) {
+      const s = (line || '').trim();
+      if (!s) return true;
+      // Reject common OCR hallucination symbols read from photos or UI icons
+      if (/[®©¢¤§«»~^{}|\\<>]/.test(s)) return true;
+      // Reject '@' unless it is an email address or a price phrase like "5 Products @ ₹875"
+      if (s.includes('@') && !/\S+@\S+\.\S+/.test(s) && !/@\s*[₹¥$€£]?\s*\d/.test(s)) return true;
+
+      const alnumCount = (s.match(/[A-Za-z0-9]/g) || []).length;
+      const nonSpaceCount = s.replace(/\s/g, '').length;
+      if (nonSpaceCount > 0 && alnumCount / nonSpaceCount < 0.55) return true;
+
+      const words = s.split(/\s+/).filter(Boolean);
+      if (words.length >= 4) {
+        const commonShort = new Set([
+          'on', 'at', 'to', 'of', 'in', 'up', 'by', 'or', 'rs', 'no', 'is',
+          'an', 'as', 'it', 'we', 'be', 'do', 'go', 'if', 'my', 'so', 'us', 'rs.', 'off'
+        ]);
+        let junkWords = 0;
+        for (const w of words) {
+          const cleanW = w.replace(/[^A-Za-z0-9₹¥$€£%]/g, '');
+          if (!cleanW) {
+            junkWords++;
+            continue;
+          }
+          if (/^[₹¥$€£]?\d[\d.,]*%?$/.test(cleanW)) continue;
+          if (cleanW.length <= 2 && !commonShort.has(cleanW.toLowerCase())) {
+            junkWords++;
+          } else if (/^[a-z]+[A-Z]+$/.test(cleanW) && cleanW.length <= 4) {
+            junkWords++;
+          }
+        }
+        if (junkWords / words.length >= 0.4) return true;
+      }
+      return false;
+    }
+
+    function cleanBrandCandidate(raw) {
+      let b = String(raw || '').trim();
+      // Strip leading close button ("X", "×") and small circular logo icon reads like "(EEN)"
+      b = b.replace(/^[xX×✕]\s+/, '');
+      b = b.replace(/^(?:\([^)]{1,6}\)|\[[^\]]{1,6}\])\s+/, '');
+      // Strip trailing share & 3-dot menu icon artifacts like "<& 3", "< :", "⋮", "..."
+      b = b.replace(/\s*(?:[<>&|⋮:;•·]+\s*[\d:;•·]*|\.{2,})$/, '');
+      b = b.replace(/^[^A-Za-z0-9]+|[^A-Za-z0-9.&']+$/g, '').trim();
+      if (!b || b.length < 2 || b.length > 40) return '';
+      if (isGarbledOCRLine(b)) return '';
+      if (/^\d{1,2}:\d{2}|^(?:sponsored|details|apply|redeem|offer|coupon|voucher)$/i.test(b)) return '';
+      return b;
+    }
+
     function parseCouponTextLocally(rawText) {
       const lines = rawText
         .split(/\r?\n/)
@@ -2104,7 +2143,7 @@
         'FLAT', 'UPTO', 'FREE', 'SAVE', 'EXTRA', 'INSTANT', 'DEAL', 'DEALS', 'VIEW', 'SHOP',
         'MORE', 'LESS', 'CART', 'TOTAL', 'CHECKOUT', 'PAYMENT', 'BANK', 'CREDIT', 'DEBIT',
         'VISA', 'RUPAY', 'HOME', 'MENU', 'BACK', 'CLOSE', 'NEXT', 'DONE', 'LIMITED', 'SPECIAL',
-        'EXCLUSIVE', 'SELECT', 'REMOVE', 'BEST', 'MORE', 'YOUR', 'WITH', 'FROM', 'THIS', 'THAT'
+        'EXCLUSIVE', 'SELECT', 'REMOVE', 'BEST', 'YOUR', 'WITH', 'FROM', 'THIS', 'THAT'
       ]);
 
       let code = '';
@@ -2132,6 +2171,7 @@
           }
           if (/^\d{1,2}:\d{2}\b/.test(line)) return;
           if (/expires?\s+on|technology company|http|www\.|@|\.com\b|\.in\b/i.test(line)) return;
+          if (isGarbledOCRLine(line) && !/^[A-Z0-9][A-Z0-9_-]{4,23}$/.test(line)) return;
 
           const hasApplyOrSaveContext = /\b(?:apply|applied|copy|copied|tap to apply|you save|save\s+[₹¥$€£])/i.test(line);
           const tokens = line.match(/\b[A-Z0-9][A-Z0-9_-]{3,23}\b/g) || [];
@@ -2233,17 +2273,29 @@
         }
       }
 
+      // Prefer clean "from <Brand>" / "on <Brand>" lines before the icon-heavy Sponsored header
       if (!brand) {
         for (let i = 0; i < lines.length; i++) {
-          const fromOnMatch = lines[i].match(/^(?:from|on)\s+([A-Za-z0-9&'. -]{2,36})$/i);
+          const fromOnMatch = lines[i].match(/^(?:from|on)\s+([A-Za-z0-9&'. -]{2,40})$/i);
           if (fromOnMatch) {
-            brand = fromOnMatch[1].replace(/\s+(flights?|hotels?|buses?|trains?|orders?|app|store)$/i, '').trim();
-            break;
+            const candidate = cleanBrandCandidate(
+              fromOnMatch[1].replace(/\s+(flights?|hotels?|buses?|trains?|orders?|app|store)$/i, '')
+            );
+            if (candidate) {
+              brand = candidate;
+              break;
+            }
           }
-          if (/^sponsored\b/i.test(lines[i]) && i > 0) {
-            const prev = lines[i - 1].replace(/^[^A-Za-z0-9]+/, '').replace(/\.{2,}$/, '').trim();
-            if (prev.length >= 2 && prev.length <= 32 && !/^\d{1,2}:\d{2}/.test(prev)) {
-              brand = prev;
+        }
+      }
+
+      // Fallback to line right above "Sponsored", stripping close/logo/share/menu icon artifacts
+      if (!brand) {
+        for (let i = 1; i < lines.length; i++) {
+          if (/^sponsored\b/i.test(lines[i])) {
+            const candidate = cleanBrandCandidate(lines[i - 1]);
+            if (candidate) {
+              brand = candidate;
               break;
             }
           }
@@ -2254,7 +2306,7 @@
       if (!brandCategory) {
         if (/\b(?:ixigo|flights?|hotels?|bus|buses|trains?|travel|airlines?|makemytrip|goibibo|cleartrip|uber|ola|rapido|cabs?|rides?)\b/i.test(lowerAll)) {
           category = 'Travel';
-        } else if (/\b(?:zomato|swiggy|food|dining|restaurant|pizza|burger|cafe|dominos|blinkit|zepto|grocery|meals?)\b/i.test(lowerAll)) {
+        } else if (/\b(?:zomato|swiggy|food|dining|restaurant|pizza|burger|cafe|dominos|blinkit|zepto|grocery|meals?|farms?)\b/i.test(lowerAll)) {
           category = 'Food & Dining';
         } else if (/\b(?:movies?|bookmyshow|pvr|inox|spotify|netflix|hotstar|prime video|concerts?|music|cinema)\b/i.test(lowerAll)) {
           category = 'Entertainment';
@@ -2284,10 +2336,11 @@
       for (let i = 0; i < lines.length; i++) {
         const line = lines[i].replace(/^[•·*|\-]+\s*/, '').trim();
         if (line.length < 4 || line.length > 95) continue;
+        if (isGarbledOCRLine(line)) continue;
         if (/^(?:sponsored|details|redeem now|how to redeem|expires? on|valid|maximum|minimum|no minimum|applicable coupons?|not applicable|apply coupon|view t&c|coupon removed|\d{1,2}:\d{2}|1\/\d)/i.test(line)) continue;
         if (code && line.toUpperCase() === code) continue;
 
-        if (/(?:%\s*off|\boff\b|₹|¥|rs\.?|inr|\$|€|£|flat\s+|up\s?to\s+|products?\s*@|cashback|free\s+|save\s+|discount)/i.test(line)) {
+        if (/(?:%\s*off|\boff\b|₹\s*\d|¥\s*\d|\brs\.?\s*\d|\binr\s*\d|\$\s*\d|€\s*\d|£\s*\d|\bflat\s+|\bup\s?to\s+|products?\s*@|\bcashback\b|\bfree\s+(?:delivery|shipping|gift|product)|\bsave\s+[₹¥$€£\d]|\bdiscount\b)/i.test(line)) {
           let score = 10;
           if (/\d+\s*%\s*off/i.test(line)) score += 30;
           if (/\b(?:flat|get|extra|up\s?to|products?\s*@|cashback|free\s+delivery)\b/i.test(line)) score += 20;
@@ -2302,11 +2355,11 @@
           candidate = candidate.replace(/\s+\b(?:apply|applied|copy)\b$/i, '').trim();
 
           const nextLine = lines[i + 1] ? lines[i + 1].trim() : '';
-          if (/^(?:on|from)\s+[A-Za-z0-9&'. -]{2,40}$/i.test(nextLine) && (candidate.length + nextLine.length) < 75) {
+          if (!isGarbledOCRLine(nextLine) && /^(?:on|from)\s+[A-Za-z0-9&'. -]{2,40}$/i.test(nextLine) && (candidate.length + nextLine.length) < 75) {
             candidate = `${candidate} ${nextLine}`;
           }
 
-          if (score > bestTitleScore && candidate.length >= 4) {
+          if (score > bestTitleScore && candidate.length >= 4 && !isGarbledOCRLine(candidate)) {
             bestTitleScore = score;
             title = normalizeCurrency(candidate);
           }
@@ -2325,6 +2378,7 @@
       for (const rawLine of lines) {
         const clean = normalizeCurrency(rawLine.replace(/^[•·*|\-]+\s*/, '').trim());
         if (clean.length < 6 || clean.length > 95) continue;
+        if (isGarbledOCRLine(clean)) continue;
         if (/^expires?\s+on|technology company|contact:|@.*\.com/i.test(clean)) continue;
         if (/(?:minimum|no minimum|maximum|free shipping|valid for|one-time|new user|app only|orders above|first order|per user|min\s+(?:spend|order|cart))/i.test(clean)) {
           termMatches.push(clean.replace(/\.$/, ''));
@@ -2343,19 +2397,30 @@
     }
 
     function applyExtractedFields(parsed) {
-      let filledCount = 0;
+      const filledLabels = [];
+      const missingLabels = [];
+
       if (parsed.brand) {
         document.getElementById('formBrand').value = parsed.brand;
-        filledCount++;
+        filledLabels.push('Brand');
+      } else {
+        missingLabels.push('Brand');
       }
+
       if (parsed.code) {
         document.getElementById('formCode').value = parsed.code.toUpperCase();
-        filledCount++;
+        filledLabels.push('Code');
+      } else {
+        missingLabels.push('Code');
       }
+
       if (parsed.title) {
         document.getElementById('formTitle').value = parsed.title;
-        filledCount++;
+        filledLabels.push('Headline');
+      } else {
+        missingLabels.push('Headline');
       }
+
       if (parsed.terms) {
         document.getElementById('formTerms').value = parsed.terms;
       }
@@ -2374,14 +2439,20 @@
 
       if (parsed.expiryDate instanceof Date && !Number.isNaN(parsed.expiryDate.getTime())) {
         document.getElementById('formExpiry').value = formatLocalDateTimeInput(parsed.expiryDate);
-        filledCount++;
+        filledLabels.push('Expiry');
+      } else if (typeof parsed.expiryDate === 'string' && parsed.expiryDate) {
+        const dt = new Date(parsed.expiryDate);
+        if (!Number.isNaN(dt.getTime()) && dt.getTime() > Date.now()) {
+          document.getElementById('formExpiry').value = formatLocalDateTimeInput(dt);
+          filledLabels.push('Expiry');
+        }
       } else if (parsed.expiryHoursFromNow) {
         const hours = Math.max(1, Math.min(720, Number(parsed.expiryHoursFromNow) || 48));
         const dt = new Date(Date.now() + hours * 60 * 60 * 1000);
         document.getElementById('formExpiry').value = formatLocalDateTimeInput(dt);
       }
 
-      return filledCount;
+      return { filledCount: filledLabels.length, filledLabels, missingLabels };
     }
 
     async function callGeminiWithBackoff(payload) {
@@ -2435,7 +2506,25 @@
           }
         });
 
-        const scannedText = (ocrResult?.data?.text || '').trim();
+        const ocrLines = Array.isArray(ocrResult?.data?.lines) ? ocrResult.data.lines : [];
+        let scannedText = '';
+        if (ocrLines.length > 0) {
+          // Drop low-confidence OCR hallucinations read from background product banners
+          const keptLines = ocrLines
+            .filter((lineObj, idx) => {
+              const text = (lineObj?.text || '').replace(/\s+/g, ' ').trim();
+              if (!text) return false;
+              const conf = typeof lineObj.confidence === 'number' ? lineObj.confidence : 100;
+              const nextText = (ocrLines[idx + 1]?.text || '').trim();
+              if (/^sponsored\b/i.test(nextText) && conf >= 35) return true;
+              const looksLikeCode = /^[A-Z0-9][A-Z0-9_-]{3,23}$/.test(text);
+              return conf >= (looksLikeCode ? 42 : 54);
+            })
+            .map((lineObj) => lineObj.text.replace(/\s+/g, ' ').trim());
+          scannedText = keptLines.join('\n');
+        } else {
+          scannedText = (ocrResult?.data?.text || '').trim();
+        }
         combinedText = [rawText, scannedText].filter(Boolean).join('\n');
       }
 
@@ -2444,19 +2533,22 @@
       }
 
       const parsed = parseCouponTextLocally(combinedText);
-      const filledCount = applyExtractedFields(parsed);
-      return { parsed, filledCount };
+      const summary = applyExtractedFields(parsed);
+      return { parsed, ...summary };
     }
 
     async function handleAIExtract() {
       if (isExtractingOCR) return;
-      const rawText = document.getElementById('aiPasteInput').value.trim();
+
+      const rawText = (document.getElementById('aiPasteInput')?.value || '').trim();
       const statusMsg = document.getElementById('aiStatusMsg');
       const btn = document.getElementById('aiExtractBtn');
       const btnText = document.getElementById('aiExtractBtnText');
 
       if (!rawText && !aiImageBase64) {
-        showToast('Paste promo text or upload a screenshot first.', 'warning');
+        statusMsg.className = 'text-xs font-medium text-amber-700 dark:text-amber-400';
+        statusMsg.textContent = 'Paste coupon text or upload a screenshot first.';
+        statusMsg.classList.remove('hidden');
         return;
       }
 
@@ -2464,73 +2556,53 @@
       btn.disabled = true;
       btnText.textContent = 'Scanning...';
       statusMsg.className = 'text-xs font-medium text-ink-600 dark:text-ink-400';
+      statusMsg.textContent = 'Analyzing voucher details...';
       statusMsg.classList.remove('hidden');
 
-      const hasGeminiKey = Boolean(USER_CONFIG.geminiApiKey && USER_CONFIG.geminiApiKey.trim());
-
       try {
-        if (hasGeminiKey) {
-          statusMsg.textContent = 'Analyzing coupon details with Gemini AI...';
-          const prompt = `Extract coupon details from the provided text and/or image.
-Return JSON matching the schema.
-- category must be one of: "Food & Dining", "Shopping", "Travel", "Tech & SaaS", "Entertainment", "Other".
-- region must be one of: "Global", "India", "US", "EU", "UK", "Other".
-- codeType must be "single-use" if it looks like a unique scratch card/voucher/one-time code, or "reusable" if it looks like a general promo code.
-- expiryHoursFromNow should be an integer estimate of hours until expiry (default 48 if not specified).
-Text provided: ${rawText || '(See attached image)'}`;
+        const geminiKey = (USER_CONFIG.geminiApiKey || '').trim();
+        let summary = null;
 
-          const parts = [{ text: prompt }];
-          if (aiImageBase64 && aiImageMimeType) {
-            parts.push({
-              inlineData: {
-                mimeType: aiImageMimeType,
-                data: aiImageBase64
-              }
-            });
-          }
-
-          const payload = {
-            contents: [{ role: 'user', parts }],
-            generationConfig: {
-              responseMimeType: 'application/json',
-              responseSchema: {
-                type: 'OBJECT',
-                properties: {
-                  brand: { type: 'STRING' },
-                  title: { type: 'STRING' },
-                  code: { type: 'STRING' },
-                  category: { type: 'STRING' },
-                  region: { type: 'STRING' },
-                  codeType: { type: 'STRING' },
-                  expiryHoursFromNow: { type: 'INTEGER' },
-                  terms: { type: 'STRING' }
-                },
-                required: ['brand', 'title', 'code', 'category', 'region', 'codeType']
-              }
-            }
-          };
-
+        if (geminiKey) {
           try {
-            const result = await callGeminiWithBackoff(payload);
-            const textOut = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-            if (!textOut) throw new Error('Empty AI response');
-            applyExtractedFields(JSON.parse(textOut));
-            statusMsg.className = 'text-xs font-medium text-emerald-700 dark:text-emerald-400';
-            statusMsg.textContent = 'Form auto-filled with Gemini AI. Review the details and click Publish.';
-            showToast('Coupon details extracted with AI.', 'success');
-            return;
+            statusMsg.textContent = 'Extracting voucher details with Gemini Vision...';
+            const parts = [
+              {
+                text: `Extract voucher/coupon details into JSON with keys: brand (string), code (string), title (string, concise offer headline), category (one of "Food & Dining","Shopping","Travel","Tech & SaaS","Entertainment","Other"), region (one of "India","Global","US","EU","UK","Other"), codeType ("single-use" or "reusable"), expiryDate (ISO 8601 string if explicit date exists, else ""), expiryHoursFromNow (number if only relative duration), terms (short string). Leave unknown fields empty.${rawText ? `\n\nRaw text:\n${rawText}` : ''}`
+              }
+            ];
+            if (aiImageBase64 && aiImageMimeType) {
+              parts.push({ inlineData: { mimeType: aiImageMimeType, data: aiImageBase64 } });
+            }
+            const data = await callGeminiWithBackoff({
+              contents: [{ parts }],
+              generationConfig: { responseMimeType: 'application/json' }
+            });
+            const jsonText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            if (jsonText) {
+              const parsed = JSON.parse(jsonText);
+              summary = applyExtractedFields(parsed);
+            }
           } catch (geminiErr) {
-            console.warn('Gemini unavailable, falling back to on-device OCR:', geminiErr);
+            console.warn('Gemini extract failed, falling back to on-device OCR:', geminiErr);
           }
         }
 
-        const { filledCount } = await extractWithLocalOCR(rawText, statusMsg);
+        if (!summary) {
+          summary = await extractWithLocalOCR(rawText, statusMsg);
+        }
+
+        const { filledCount, filledLabels, missingLabels } = summary;
         if (filledCount === 0) {
           statusMsg.className = 'text-xs font-medium text-amber-700 dark:text-amber-400';
-          statusMsg.textContent = 'Scanned image, but could not confidently detect the code. Please fill the fields manually.';
+          statusMsg.textContent = 'Scanned image, but could not confidently detect the coupon details. Please fill the fields manually.';
+        } else if (missingLabels.length > 0) {
+          statusMsg.className = 'text-xs font-medium text-amber-700 dark:text-amber-400';
+          statusMsg.textContent = `Auto-filled ${filledLabels.join(', ')}. Please fill ${missingLabels.join(' & ')} manually before publishing.`;
+          showToast(`Auto-filled ${filledLabels.join(', ')} — review missing fields.`, 'info');
         } else {
           statusMsg.className = 'text-xs font-medium text-emerald-700 dark:text-emerald-400';
-          statusMsg.textContent = 'Form auto-filled via on-device OCR. Quickly verify the code & amount, then click Publish.';
+          statusMsg.textContent = `Auto-filled ${filledLabels.join(', ')}. Quickly verify the details, then click Publish.`;
           showToast('Voucher details extracted from screenshot.', 'success');
         }
       } catch (err) {
